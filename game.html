@@ -1897,6 +1897,23 @@ html, body {
   border-top: 3px solid var(--gold);
 }
 
+.nav-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.bottom-nav-btn.active .nav-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--gold2));
+}
+
+.bottom-nav-btn:hover .nav-icon {
+  opacity: 0.9;
+}
+
 .bottom-nav-btn svg {
   width: 24px;
   height: 24px;
@@ -1933,6 +1950,11 @@ html, body {
 
   .bottom-nav-btn {
     font-size: 10px;
+  }
+
+  .nav-icon {
+    width: 28px;
+    height: 28px;
   }
 
   .bottom-nav-btn svg {
@@ -12612,41 +12634,30 @@ window.addEventListener('load', ()=>{
 })();
 </script>
 
-<!-- 共通ナビゲーションバー（全ページ共通・固定） -->
+<!-- 共通ナビゲーションバー（全ページ共通・固定・画像アイコン版） -->
 <nav id="bottom-navbar">
   <button class="bottom-nav-btn active" data-page="main" title="ホーム">
-    <svg viewBox="0 0 24 24" width="24" height="24">
-      <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>
-    </svg>
+    <img src="../小児がん/image2/1runa.png" alt="ホーム" class="nav-icon">
     <span>Home</span>
   </button>
 
   <button class="bottom-nav-btn" data-page="training" title="運動">
-    <svg viewBox="0 0 24 24" width="24" height="24">
-      <path d="M13 6.92v3.6h7.4V6.92M20 13h3v7h-3M1 20.98h22M4 14.92v6.06M10 8.92q1-4 5-4t5 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <img src="../小児がん/image2/2kaito.png" alt="運動" class="nav-icon">
     <span>Training</span>
   </button>
 
   <button class="bottom-nav-btn" data-page="nutrition" title="栄養">
-    <svg viewBox="0 0 24 24" width="24" height="24">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" fill="currentColor"/>
-    </svg>
+    <img src="../小児がん/image2/3sera.png" alt="栄養" class="nav-icon">
     <span>Nutrition</span>
   </button>
 
   <button class="bottom-nav-btn" data-page="adventure" title="冒険">
-    <svg viewBox="0 0 24 24" width="24" height="24">
-      <path d="M12 2L4 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-8-5z" fill="currentColor" opacity="0.3"/>
-      <path d="M10 17l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" fill="currentColor"/>
-    </svg>
+    <img src="../小児がん/image2/4pikuse.png" alt="冒険" class="nav-icon">
     <span>Adventure</span>
   </button>
 
   <button class="bottom-nav-btn" data-page="progress" title="進捗">
-    <svg viewBox="0 0 24 24" width="24" height="24">
-      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" fill="currentColor"/>
-    </svg>
+    <img src="../小児がん/image2/5Vitalia.png" alt="進捗" class="nav-icon">
     <span>Progress</span>
   </button>
 </nav>
