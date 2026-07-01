@@ -1,14 +1,16 @@
-// Dify API連携
+// Dify API連携（Workflow API形式）
+
+// 【開発用】デフォルト Dify API キー
+// ⚠️ 本番環境では削除し、localStorage から取得してください
+// ⚠️ 実際の API キーを以下に入力してください
+const DEV_DIFY_API_KEY = "app-LwLhOxa2KI0mdDs9WjAjHzWk";  // Dify の API キーを入力
+
 class DifyAPI {
   constructor() {
-    // 実装時に設定されます
-    // - DIFY_API_KEY
-    // - DIFY_WORKFLOW_ID または DIFY_CHAT_ID
-    // - DIFY_BASE_URL
-    this.apiKey = localStorage.getItem('dify_api_key') || '';
-    this.workflowId = localStorage.getItem('dify_workflow_id') || '';
-    this.baseUrl = 'https://api.dify.ai/v1'; // または環境に応じて変更
-    this.userSession = localStorage.getItem('dify_user_session') || null;
+    // localStorage がなければ DEV_DIFY_API_KEY を使用（開発環境用）
+    this.apiKey = localStorage.getItem('dify_api_key') || DEV_DIFY_API_KEY;
+    this.endpoint = 'https://api.dify.ai/v1/workflows/run';
+    this.timeout = 30000; // 30秒
   }
 
   /**
@@ -22,20 +24,29 @@ class DifyAPI {
     }
 
     try {
-      const userId = dataManager.userId;
-      const knowledgePaths = dataManager.getKnowledgePaths();
-      const context = dataManager.generateDifyContext();
+      // localStorage から userId を取得
+      let userId = localStorage.getItem('vitalia_user_id');
+      if (!userId) {
+        userId = this.generateUserId();
+        localStorage.setItem('vitalia_user_id', userId);
+        console.log('[Dify] 新しい userId を生成・保存:', userId);
+      }
 
       const payload = {
-        user_id: userId,
         inputs: {
-          knowledge_paths: JSON.stringify(knowledgePaths),
-          user_context: context,
           system_instruction: this.generateSystemInstruction()
-        }
+        },
+        response_mode: 'blocking',
+        user: userId
       };
 
-      const response = await fetch(`${this.baseUrl}/workflows/run`, {
+      console.log('[Dify] initializeUserInDify: リクエスト準備', {
+        userId: userId,
+        endpoint: this.endpoint,
+        payload: JSON.stringify(payload)
+      });
+
+      const response = await fetch(this.endpoint, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
@@ -44,16 +55,32 @@ class DifyAPI {
         body: JSON.stringify(payload)
       });
 
+      console.log('[Dify] レスポンスステータス:', response.status, response.statusText);
+
       if (response.ok) {
         const data = await response.json();
         console.log('Dify ユーザー初期化完了:', data);
         return data;
       } else {
-        console.error('Dify 初期化失敗:', response.statusText);
+        const errorData = await response.text();
+        console.error('Dify 初期化失敗:', response.statusText, errorData);
       }
     } catch (error) {
-      console.error('Dify 初期化エラー:', error);
+      console.error('[Dify] initializeUserInDify エラー:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
     }
+  }
+
+  /**
+   * userId を生成
+   */
+  generateUserId() {
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substr(2, 9);
+    return `user_${timestamp}_${random}`;
   }
 
   /**
@@ -105,7 +132,22 @@ class DifyAPI {
         conversation_id: this.userSession || ''
       };
 
-      const response = await fetch(`${this.baseUrl}/chat-messages`, {
+      // ========== デバッグ: fetch パラメータを詳細ログ出力 ==========
+      const fetchUrl = this.endpoint;  // Workflow API を使用
+      const fetchMethod = 'POST';
+      const fetchHeaders = {
+        'Authorization': `Bearer ${this.apiKey.substring(0, 20)}...${this.apiKey.substring(this.apiKey.length - 10)}`,
+        'Content-Type': 'application/json'
+      };
+
+      console.log('[Dify-HTTP] ========== チャットリクエスト詳細 ==========');
+      console.log('[Dify-HTTP] URL:', fetchUrl);
+      console.log('[Dify-HTTP] Method:', fetchMethod);
+      console.log('[Dify-HTTP] Headers:', fetchHeaders);
+      console.log('[Dify-HTTP] Body:', JSON.stringify(payload, null, 2));
+      console.log('[Dify-HTTP] ================================');
+
+      const response = await fetch(this.endpoint, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${this.apiKey}`,
@@ -114,8 +156,13 @@ class DifyAPI {
         body: JSON.stringify(payload)
       });
 
+      console.log('[Dify-HTTP] ========== チャットレスポンス ==========');
+      console.log('[Dify-HTTP] Status:', response.status, response.statusText);
+
       if (response.ok) {
         const data = await response.json();
+        console.log('[Dify-HTTP] レスポンスボディ:', JSON.stringify(data, null, 2));
+        console.log('[Dify-HTTP] ================================');
 
         // セッション情報を保存
         if (data.conversation_id) {
@@ -125,11 +172,18 @@ class DifyAPI {
 
         return data.answer || '';
       } else {
-        console.error('Difyチャット失敗:', response.statusText);
+        const errorText = await response.text();
+        console.error('[Dify-HTTP] チャット失敗:', response.status, response.statusText);
+        console.error('[Dify-HTTP] エラーボディ:', errorText);
+        console.log('[Dify-HTTP] ================================');
         return null;
       }
     } catch (error) {
-      console.error('Dify チャット エラー:', error);
+      console.error('[Dify] chat エラー:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
       return null;
     }
   }
@@ -178,10 +232,198 @@ class DifyAPI {
 
     return responses[healthTarget] || responses['その他'];
   }
+
+  /**
+   * ルナの初期メッセージを Dify Workflow から取得
+   * @param {string} userId - ユーザーID
+   * @param {object} lunaContext - lunaContextJson オブジェクト
+   * @returns {Promise<string>} ルナの返答テキスト
+   * @throws {Error} API失敗時
+   */
+  async sendLunaInitialMessage(userId, lunaContext) {
+    if (!this.apiKey) {
+      console.warn('Dify API キーが未設定です。デモモードで返答を生成します。');
+      return this.generateDemoLunaResponse(lunaContext);
+    }
+
+    try {
+      const payload = {
+        inputs: {
+          luna_context: JSON.stringify(lunaContext),
+          query: "こんにちは。今日の状況に合わせて、最初の声かけをしてください。"
+        },
+        response_mode: "blocking",
+        user: userId
+      };
+
+      console.log('[Dify] sendLunaInitialMessage: リクエスト準備', {
+        endpoint: this.endpoint,
+        apiKey: `${this.apiKey.substring(0, 10)}...${this.apiKey.substring(this.apiKey.length - 5)}`,
+        user: userId,
+        payload: payload
+      });
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+
+      // ========== デバッグ: fetch パラメータを詳細ログ出力 ==========
+      const fetchUrl = this.endpoint;
+      const fetchMethod = 'POST';
+      const fetchHeaders = {
+        'Authorization': `Bearer ${this.apiKey.substring(0, 20)}...${this.apiKey.substring(this.apiKey.length - 10)}`,
+        'Content-Type': 'application/json'
+      };
+      const fetchBody = payload;
+
+      console.log('[Dify-HTTP] ========== リクエスト詳細 ==========');
+      console.log('[Dify-HTTP] URL:', fetchUrl);
+      console.log('[Dify-HTTP] Method:', fetchMethod);
+      console.log('[Dify-HTTP] Headers:', fetchHeaders);
+      console.log('[Dify-HTTP] Body:', JSON.stringify(fetchBody, null, 2));
+      console.log('[Dify-HTTP] ================================');
+
+      const response = await fetch(this.endpoint, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      console.log('[Dify-HTTP] ========== レスポンス ==========');
+      console.log('[Dify-HTTP] Status:', response.status, response.statusText);
+      console.log('[Dify-HTTP] Content-Type:', response.headers.get('content-type'));
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[Dify-HTTP] エラーボディ:', errorText);
+        console.log('[Dify-HTTP] ================================');
+
+        let errorData = {};
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = { rawError: errorText };
+        }
+
+        throw new DifyAPIError(
+          `Dify API エラー: ${response.status}`,
+          response.status,
+          errorData
+        );
+      }
+
+      const data = await response.json();
+      console.log('[Dify-HTTP] レスポンスボディ:', JSON.stringify(data, null, 2));
+      console.log('[Dify-HTTP] ================================');
+
+      const answer = this.getAnswer(data);
+      if (!answer) {
+        throw new Error('Dify からの返答が見つかりません');
+      }
+
+      console.log('[Dify] 返答抽出成功:', answer.substring(0, 50) + '...');
+      return answer;
+
+    } catch (error) {
+      console.error('[Dify] sendLunaInitialMessage エラー:', {
+        name: error.name,
+        message: error.message,
+        code: error.code,
+        stack: error.stack
+      });
+
+      if (error.name === 'AbortError') {
+        throw new Error('Dify API: タイムアウト（30秒以上応答がありません）');
+      }
+
+      if (error instanceof DifyAPIError) {
+        // 詳細なエラーメッセージ
+        switch (error.status) {
+          case 401:
+            throw new Error('Dify API: API キーが無効です');
+          case 404:
+            throw new Error('Dify API: Workflow が見つかりません');
+          case 429:
+            throw new Error('Dify API: リクエストが多すぎます（しばらく待ってから再試行してください）');
+          case 500:
+          case 502:
+          case 503:
+            throw new Error('Dify API: サーバーエラーが発生しました');
+          default:
+            throw error;
+        }
+      }
+
+      throw new Error(`Dify 連携エラー: ${error.message}`);
+    }
+  }
+
+  /**
+   * レスポンスから答えを抽出
+   * @param {object} response - Dify API レスポンス
+   * @returns {string|null} 抽出された答え、見つからない場合は null
+   */
+  getAnswer(response) {
+    // 優先順序に従って探索
+    if (response?.outputs?.answer) {
+      return response.outputs.answer;
+    }
+    if (response?.data?.outputs?.answer) {
+      return response.data.outputs.answer;
+    }
+    if (response?.answer) {
+      return response.answer;
+    }
+    if (response?.text) {
+      return response.text;
+    }
+    return null;
+  }
+
+  /**
+   * デモモード: ローカルで返答を生成
+   * @param {object} lunaContext
+   * @returns {string} デモ返答
+   */
+  generateDemoLunaResponse(lunaContext) {
+    console.log('Dify デモモード: ローカル返答を生成');
+
+    const nickname = lunaContext.nickname || 'ユーザー';
+    const concern = lunaContext.mainConcerns?.[0] || 'ご状況';
+    const goal = lunaContext.goal || '目標達成';
+
+    return `こんにちは、${nickname}さん。
+
+私はルナです。あなたが${concern}について考えていることが分かりました。
+
+「${goal}」という素敵な目標を立てているんですね。
+
+これからは、あなた専属のコーチとして、一緒に歩んでいきます。
+
+まずは小さな一歩から始めましょう。あなたなら絶対にできます。
+応援しています！`;
+  }
+}
+
+/**
+ * Dify API エラークラス
+ */
+class DifyAPIError extends Error {
+  constructor(message, status, data) {
+    super(message);
+    this.name = 'DifyAPIError';
+    this.status = status;
+    this.data = data;
+  }
 }
 
 // グローバルインスタンス
 const difyAPI = new DifyAPI();
 
 // 注：実装時には、管理者が以下を設定する必要があります：
-// difyAPI.setApiKey('your-api-key', 'your-workflow-id');
+// localStorage.setItem('dify_api_key', 'your-api-key');

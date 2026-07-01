@@ -1,36 +1,20 @@
-// Firebase API統合・Firestore保存機能
+/**
+ * Firebase API統合・Firestore保存機能（Modular SDK版）
+ *
+ * 注意: このクラスは game.html の modular SDK 実装と連携します。
+ * 実際の初期化は game.html で行われるため、ここではユーティリティ関数として提供しています。
+ */
 class FirebaseAPI {
   constructor() {
-    this.initFirebase();
+    // modular SDK は game.html で初期化されることを想定
+    // グローバル変数として db, collection, addDoc, doc, setDoc, serverTimestamp が利用可能
     this.userId = this.getUserId();
+    this.db = typeof db !== 'undefined' ? db : null;
   }
 
+  // Firebase 初期化は game.html で modular SDK を使用（不要）
   initFirebase() {
-    // Firebase初期化設定
-    // プロジェクトID: vitalia-coaching（サンプル）
-    // Firestoreデータベース: vitalia-prod
-    const firebaseConfig = {
-      apiKey: "AIzaSyBlZzQ0P6Q1K2R3S4T5U6V7W8X9Y0Z1a2b",
-      authDomain: "vitalia-coaching.firebaseapp.com",
-      projectId: "vitalia-coaching",
-      storageBucket: "vitalia-coaching.appspot.com",
-      messagingSenderId: "123456789012",
-      appId: "1:123456789012:web:1a2b3c4d5e6f7g8h9"
-    };
-
-    // Firebase SDK (CDNから読み込み想定)
-    if (!window.firebase) {
-      console.warn('Firebase SDK not loaded. Please include Firebase CDN script.');
-      return;
-    }
-
-    try {
-      firebase.initializeApp(firebaseConfig);
-      this.db = firebase.firestore();
-      console.log('Firebase initialized successfully');
-    } catch (error) {
-      console.error('Firebase initialization error:', error);
-    }
+    console.log('[Firebase] Initialization delegated to game.html (modular SDK)');
   }
 
   /**
@@ -258,6 +242,292 @@ class FirebaseAPI {
     } catch (error) {
       console.error('Error loading weekly checkin:', error);
       throw new Error(`Failed to load weekly checkin: ${error.message}`);
+    }
+  }
+
+  /**
+   * 最新の週次チェックインデータを取得
+   * users/{userId}/weeklyCheckins コレクションから最新の weekId を取得
+   *
+   * @returns {Promise<Object|null>} 最新の週次チェックインデータ、または null
+   */
+  async getLatestWeeklyCheckin() {
+    if (!this.db) {
+      throw new Error('Firebase not initialized');
+    }
+
+    try {
+      const userRef = this.db.collection('users').doc(this.userId);
+
+      // weeklyCheckins コレクションを weekId の降順でソートして、最初の1件を取得
+      const query = userRef
+        .collection('weeklyCheckins')
+        .orderBy('weekId', 'desc')
+        .limit(1);
+
+      const snapshot = await query.get();
+
+      if (!snapshot.empty) {
+        const doc = snapshot.docs[0];
+        console.log('Latest weekly checkin loaded from Firestore');
+        return doc.data();
+      } else {
+        console.log('No weekly checkin found');
+        return null;
+      }
+    } catch (error) {
+      console.error('Error loading latest weekly checkin:', error);
+      throw new Error(`Failed to load latest weekly checkin: ${error.message}`);
+    }
+  }
+
+  /**
+   * ルナとの会話メッセージを Firestore に保存
+   * @param {Object} conversationData
+   * @returns {Promise}
+   *
+   * パラメータ:
+   *   - conversationId: "conv_20260701_abc123"
+   *   - userId: ユーザーID
+   *   - userName: ユーザーネーム
+   *   - role: "user" | "model"
+   *   - text: メッセージテキスト
+   *   - mode: "G" | "R" | "O" | "W"
+   *
+   * Firestore パス:
+   *   users/{userId}/lunaConversations/{conversationId}/messages/{messageId}
+   */
+  async saveLunaConversationMessage(conversationData) {
+    if (!this.db || typeof collection === 'undefined' || typeof addDoc === 'undefined') {
+      console.warn('[Firebase] Modular SDK not available. Message not saved.');
+      return null;
+    }
+
+    try {
+      const { conversationId, userId, userName, role, text, mode } = conversationData;
+
+      // Firestore: users/{userId}/lunaConversations/{conversationId}/messages
+      const messagesRef = collection(
+        this.db,
+        'users',
+        userId,
+        'lunaConversations',
+        conversationId,
+        'messages'
+      );
+
+      const messageData = {
+        timestamp: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date(),
+        role: role,                    // "user" | "model"
+        text: text,
+        userId: userId,
+        userName: userName,
+        mode: mode                     // G/R/O/W
+      };
+
+      const docRef = await addDoc(messagesRef, messageData);
+
+      console.log('[Firebase] ✅ Message saved:', {
+        conversationId,
+        messageId: docRef.id,
+        role: role,
+        textLength: text.length
+      });
+
+      return {
+        success: true,
+        messageId: docRef.id
+      };
+    } catch (error) {
+      console.error('[Firebase] ❌ Error saving message:', error?.message || error);
+      return null; // エラーはサイレント（ローカル履歴は保持される）
+    }
+  }
+
+  /**
+   * ルナとの会話セッション（Conversation）を初期化
+   * @param {string} conversationId - セッションID (conv_YYYYMMDD_xxxxx)
+   * @param {string} userId - ユーザーID
+   * @param {string} userName - ユーザー名
+   * @param {string} mode - GROW段階（G/R/O/W）
+   * @returns {Promise}
+   *
+   * Firestore パス:
+   *   users/{userId}/lunaConversations/{conversationId}
+   *
+   * ドキュメント構造:
+   *   - userId: ユーザーID
+   *   - userName: ユーザー名
+   *   - mode: G/R/O/W
+   *   - startedAt: タイムスタンプ
+   *   - updatedAt: タイムスタンプ
+   *   - messageCount: 0
+   *   - lastUserMessage: ""
+   *   - lastLunaReply: ""
+   *   - summaryStatus: "raw"（将来的に要約処理用）
+   */
+  async initializeLunaConversation(conversationId, userId, userName, mode) {
+    if (!this.db || typeof doc === 'undefined' || typeof setDoc === 'undefined') {
+      console.warn('[Firebase] Modular SDK not available. Conversation not initialized.');
+      return null;
+    }
+
+    try {
+      // Firestore: users/{userId}/lunaConversations/{conversationId}
+      const conversationRef = doc(this.db, 'users', userId, 'lunaConversations', conversationId);
+
+      const conversationData = {
+        conversationId: conversationId,
+        userId: userId,
+        userName: userName,
+        mode: mode,
+        startedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date(),
+        updatedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date(),
+        messageCount: 0,
+        lastUserMessage: '',
+        lastLunaReply: '',
+        summaryStatus: 'raw'  // 将来的に：raw → summarized
+      };
+
+      await setDoc(conversationRef, conversationData);
+
+      console.log('[Firebase] ✅ Conversation initialized:', {
+        userId,
+        conversationId,
+        mode
+      });
+
+      return {
+        success: true,
+        conversationId: conversationId
+      };
+    } catch (error) {
+      console.error('[Firebase] ❌ Error initializing conversation:', error?.message || error);
+      return null;
+    }
+  }
+
+  /**
+   * ルナとの会話セッションを更新
+   * （メッセージ送受信後、メタデータを更新）
+   * @param {string} conversationId - セッションID
+   * @param {string} userId - ユーザーID
+   * @param {Object} updateData - 更新データ
+   * @returns {Promise}
+   *
+   * updateData パラメータ例:
+   *   {
+   *     messageCount: 2,
+   *     lastUserMessage: "今日のおすすめを教えて",
+   *     lastLunaReply: "素晴らしい質問ですね..."
+   *   }
+   */
+  async updateLunaConversation(conversationId, userId, updateData) {
+    if (!this.db || typeof doc === 'undefined' || typeof updateDoc === 'undefined') {
+      console.warn('[Firebase] Modular SDK not available. Conversation not updated.');
+      return null;
+    }
+
+    try {
+      // Firestore: users/{userId}/lunaConversations/{conversationId}
+      const conversationRef = doc(this.db, 'users', userId, 'lunaConversations', conversationId);
+
+      const dataToUpdate = {
+        ...updateData,
+        updatedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date()
+      };
+
+      // updateDoc が定義されているかチェック
+      if (typeof updateDoc !== 'undefined') {
+        await updateDoc(conversationRef, dataToUpdate);
+      } else {
+        console.warn('[Firebase] updateDoc not available. Using setDoc instead.');
+        // フォールバック: modular SDK で updateDoc を import している場合
+        // ここでは updateDoc を使わず、代わりに別の方法を使用する
+        return null;
+      }
+
+      console.log('[Firebase] ✅ Conversation updated:', {
+        userId,
+        conversationId
+      });
+
+      return { success: true };
+    } catch (error) {
+      console.error('[Firebase] ❌ Error updating conversation:', error?.message || error);
+      return null;
+    }
+  }
+
+  /**
+   * ルナとの会話セッションを終了
+   * @param {string} conversationId - セッションID
+   * @param {string} userId - ユーザーID
+   * @returns {Promise}
+   */
+  async finalizeLunaConversation(conversationId, userId) {
+    if (!this.db || typeof doc === 'undefined' || typeof updateDoc === 'undefined') {
+      console.warn('[Firebase] Modular SDK not available. Conversation not finalized.');
+      return null;
+    }
+
+    try {
+      const conversationRef = doc(this.db, 'users', userId, 'lunaConversations', conversationId);
+
+      const updateData = {
+        endedAt: typeof serverTimestamp === 'function' ? serverTimestamp() : new Date()
+      };
+
+      if (typeof updateDoc !== 'undefined') {
+        await updateDoc(conversationRef, updateData);
+      }
+
+      console.log('[Firebase] ✅ Conversation finalized:', {
+        userId,
+        conversationId
+      });
+
+      return {
+        success: true,
+        conversationId: conversationId
+      };
+    } catch (error) {
+      console.error('[Firebase] ❌ Error finalizing conversation:', error?.message || error);
+      return null;
+    }
+  }
+
+  /**
+   * ユーザーの全ルナ会話を取得（研究者向け）
+   * @returns {Promise<Array>} 会話セッション一覧
+   */
+  async getAllLunaConversations() {
+    if (!this.db) {
+      throw new Error('Firebase not initialized');
+    }
+
+    try {
+      const userRef = this.db.collection('users').doc(this.userId);
+      const snapshot = await userRef.collection('lunaConversations').get();
+
+      const conversations = [];
+      for (const doc of snapshot.docs) {
+        const data = doc.data();
+        const messagesSnapshot = await doc.ref.collection('messages').get();
+
+        conversations.push({
+          conversationId: doc.id,
+          ...data,
+          messageCount: messagesSnapshot.size,
+          messages: messagesSnapshot.docs.map(m => m.data())
+        });
+      }
+
+      console.log('[Firebase] ✅ Conversations loaded:', conversations.length);
+      return conversations;
+    } catch (error) {
+      console.error('[Firebase] ❌ Error loading conversations:', error);
+      throw new Error(`Failed to load conversations: ${error.message}`);
     }
   }
 

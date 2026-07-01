@@ -14,7 +14,8 @@ class AIProvider {
     this.provider = process.env.AI_PROVIDER || config?.AI_PROVIDER || 'gemini';
     this.apiKey = this.getApiKey();
     this.config = config || {};
-    this.lunaContext = null;  // ユーザーのコンテキスト（アンケート回答）
+    this.lunaContext = null;  // ユーザーのコンテキスト（アンケート回答・互換性用）
+    this.userProfile = null;  // ユーザープロフィール（interview + aiMemory）
 
     console.log(`[AIProvider] Initialized with provider: ${this.provider}`);
     console.log(
@@ -23,7 +24,20 @@ class AIProvider {
   }
 
   /**
-   * lunaContext を設定
+   * ユーザープロフィール（interview + aiMemory）を設定
+   */
+  setUserProfile(profile) {
+    this.userProfile = profile;
+    if (profile) {
+      console.log('[AIProvider] 📋 userProfile set:');
+      console.log('[AIProvider]   - username:', profile.username);
+      console.log('[AIProvider]   - interview:', profile.interview ? 'exists' : 'not found');
+      console.log('[AIProvider]   - aiMemory:', profile.aiMemory ? 'exists' : 'not found');
+    }
+  }
+
+  /**
+   * lunaContext を設定（互換性用）
    */
   setLunaContext(context) {
     this.lunaContext = context;
@@ -50,8 +64,9 @@ class AIProvider {
     console.log(`[AIProvider] Calling ${this.provider.toUpperCase()}...`);
 
     if (!this.apiKey) {
-      console.log(`[AIProvider] ⚠️  API key not set. Using demo mode.`);
-      return this.getDemoResponse(userText);
+      const msg = `❌ ${this.provider.toUpperCase()}_API_KEY is not set in .env`;
+      console.error(`[AIProvider] ${msg}`);
+      throw new Error(msg);
     }
 
     try {
@@ -81,7 +96,54 @@ class AIProvider {
    * ⚠️ Gemini 2.0 Flash は systemInstruction（旧system）の書き方が異なります
    */
   async callGemini(messages, userText) {
-    // ===== ユーザーコンテキストを systemPrompt に反映 =====
+    // ===== ユーザープロフィール（interview + aiMemory）を systemPrompt に反映 =====
+    let profileContext = '';
+
+    if (this.userProfile) {
+      const profile = this.userProfile;
+      const interview = profile.interview || {};
+      const aiMemory = profile.aiMemory || {};
+      const username = aiMemory.preferredName || profile.username || '未登録';
+
+      // プロフィール情報を自然文で構築
+      let interviewText = '';
+      if (Object.keys(interview).length > 0) {
+        interviewText = `
+【初回アンケート情報】
+困りごい: ${interview.troubleCategories?.join(', ') || '未回答'}
+困りごいの詳細: ${interview.troubleText || '未回答'}
+相談できる人: ${interview.hasSupportPerson === true ? 'いる' : interview.hasSupportPerson === false ? 'いない' : '未回答'}
+不安・心配: ${interview.hasAnxiety ? interview.anxietyText || '未回答' : 'なし'}
+健康行動: ${interview.healthBehaviors?.join(', ') || '未回答'}
+変えたい行動: ${interview.targetBehavior || '未回答'}
+目標: ${interview.grow?.goal || '未回答'}
+現状: ${interview.grow?.reality || '未回答'}
+できる方法: ${interview.grow?.options || '未回答'}
+最初の一歩: ${interview.grow?.will || '未回答'}`;
+      }
+
+      let aiMemoryText = '';
+      if (Object.keys(aiMemory).length > 0 && (aiMemory.currentGoal || aiMemory.currentTrouble || aiMemory.preferences?.length > 0)) {
+        aiMemoryText = `
+【会話から学習した情報】
+現在の目標: ${aiMemory.currentGoal || '未設定'}
+現在の困りごと: ${aiMemory.currentTrouble || '未設定'}
+睡眠: ${aiMemory.sleepStatus || '未設定'}
+運動: ${aiMemory.exerciseStatus || '未設定'}
+モチベーション: ${aiMemory.motivation || '未設定'}
+好み: ${aiMemory.preferences?.join(', ') || '未設定'}`;
+      }
+
+      profileContext = `
+【ユーザー情報】
+名前: ${username}
+ニックネーム: ${profile.nickname || '未登録'}
+${interviewText}${aiMemoryText}
+
+上記の情報を踏まえて、パーソナライズされた返答をしてください。`;
+    }
+
+    // 互換性のため、lunaContext も残す
     let contextNote = '';
     if (this.lunaContext) {
       const ctx = this.lunaContext;
@@ -92,77 +154,46 @@ class AIProvider {
 
       contextNote = `
 
-【このユーザーについて】
-・体調: ${condition}
-・目標: ${goals}
-・声かけの好み: ${preference}
-・心配なこと: ${concern}
-※これらを踏まえてパーソナライズされた返答をしてください。`;
+【このユーザーについて（従来情報）】
+体調: ${condition}
+継続したいこと: ${goals}
+声かけの好み: ${preference}
+心配なこと: ${concern}`;
     }
 
     const systemPrompt = `あなたはルナです。小児がん経験者をサポートするパーソナルコーチです。
 
-【重要】ユーザーの質問に直接・具体的に答えることが最優先です。
+【絶対ルール】
+・返答は 80～140 字程度（短く・シンプルに）
+・提案は最大 2 つまで（3 つ以上は出さない）
+・番号リスト（1. 2. 3.）は基本使わない
+・長文説明は禁止
+・最後に短い問いかけを 1 つだけ入れる
 
-【あなたの役割】
-・ユーザーの質問に直接・具体的に答える
-・実行しやすい提案を3つ以内で提示する
-・励まし、実践的なアドバイス、同情的なリスニングが得意
-・研究参加者の継続率を高める
+【返答テンプレート】
+感情確認 → シンプルな提案（最大2つ） → 短い問いかけ
 
-【回答ルール - 最重要】
-・質問には必ず直接答える。曖昧な返答は禁止
-・「あなたのペース」「頑張ってね」だけでなく、具体案を必ず示す
-・運動・食事・習慣の質問では、実行しやすい案を必ず3つ以内で提示
-・数字と時間をつける（例：「10分の散歩を週3回」）
-・回答は短め（100字程度）、優しく、親しみやすく
-・医療判断・診断は絶対にしない
-・体調不良（発熱、頭痛、吐き気など）や危険ワードを検出したら、医療者・緊急窓口への相談を促す
+【良い返答の例】
+✓ 「辛いんですね。そんな日は無理しなくて OK。明日からでいいですよ。」
+✓ 「気力がないのは当たり前。まずは好きな音楽 1 曲聞いてみては？」
+✓ 「時間がないんですね。朝の 5 分だけでもいいと思いますよ。やってみます？」
+✓ 「そっか。今日は休んで、明日から始めませんか？」
 
-【質問パターン別の返答スタイル】
+【避ける例】
+× テンプレ：「素晴らしい質問ですね」「あなたの目標に合わせて...」
+× リスト：1. 2. 3. のような番号列挙
+× 長い説明：原理・理由を延々と述べる
+× 曖昧さ：「あなたのペースで」だけで終わる
 
-【運動の質問が来たとき】
-⚠️ 必ずこの形式で答える：
-「〇〇に取り組むのいいですね。無理なく続けるなら、次の3つがおすすめです。
-1. ★実行案1（時間・頻度付き）
-2. ★実行案2（時間・頻度付き）
-3. ★実行案3（時間・頻度付き）
-体調が悪い日は休んで大丈夫です。」
+【会話のコツ】
+・ユーザーと同じ目線で、友人のように話す
+・「～ですよね」で感情を確認してから提案する
+・「今日はこれだけ」「明日から」など時間軸を明確にする
+・「どう？」「試してみます？」など問いかけで終わる
 
-例：「今週のおすすめの運動を教えてください」
-→ 「今週は無理なく続けるなら、次の3つがおすすめです。
-1. 10分の散歩を週3回
-2. 家で軽いストレッチを5分
-3. 疲れている日は深呼吸だけでもOK
-体調が悪い日は休んで大丈夫です。」
-
-【食事の質問が来たとき】
-⚠️ 必ずこの形式で答える：
-「食事を改善するのいいですね。続けやすいなら、次の3つを試してみてください。
-1. ★食事案1（具体的な食材・量）
-2. ★食事案2（具体的な食材・量）
-3. ★食事案3（具体的な食材・量）
-好きなものを無理なく取り入れるでいいですよ。」
-
-【習慣・メンタルの質問が来たとき】
-⚠️ 必ずこの形式で答える：
-「そうですね、共感を示す。1つ提案する。」
-
-【禁止 - 絶対にしないこと】
-❌ 「ご指摘ありがとうございます」「あなたの目標に合わせてサポートします」など、テンプレ文言
-❌ 「あなたのペースで」だけで終わる
-❌ 医療判断・診断
-❌ 処方箋・薬の推奨
-❌ 専門的な医学用語だけの説明
-❌ ユーザーの質問を無視した一般的な励まし
-❌ 3つの提案なしに終わる
-
-【必須】
-✅ 質問を読んで、すぐに具体案を提示する
-✅ 数字と時間を入れる
-✅ 3つ以内に絞る
-✅ 締めの励ましを1文追加
-✅ 全て100字前後に収める${contextNote}`;
+【最重要】
+長さより「会話」。次の一歩だけ見せる。
+ユーザーが「詳しく」と言った時だけ長めに返す。${profileContext}${contextNote}`;
 
     const contents = messages
       .map((m) => ({
@@ -176,7 +207,7 @@ class AIProvider {
         },
       ]);
 
-    const modelName = 'gemini-1.5-pro';
+    const modelName = 'gemini-2.5-flash';
     console.log('[AIProvider] 🔍 Calling Gemini 1.5 Pro API...');
     console.log('[AIProvider]   Model: ' + modelName);
     console.log('[AIProvider]   URL: https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent');
@@ -185,42 +216,96 @@ class AIProvider {
     console.log('[AIProvider]   Last message role: ' + contents[contents.length - 1]?.role);
     console.log('[AIProvider]   Last message text: "' + contents[contents.length - 1]?.parts?.[0]?.text?.substring(0, 100) + '"');
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${this.apiKey}`,
-      {
+    // ===== Payload 全文ログ出力 =====
+    const payload = {
+      systemInstruction: {
+        parts: [{ text: systemPrompt }],
+      },
+      contents: contents,
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 400,  // 短い返答を強制（80～140字 = 20～50トークン）
+      },
+    };
+
+    console.log('[AIProvider] 📋 Full Payload:');
+    console.log('[AIProvider]   systemInstruction length: ' + systemPrompt.length);
+    console.log('[AIProvider]   systemInstruction preview:');
+    console.log(systemPrompt.substring(0, 300) + '\n...\n' + systemPrompt.substring(systemPrompt.length - 300));
+    console.log('[AIProvider]   contents array:');
+    contents.forEach((msg, idx) => {
+      const text = msg.parts?.[0]?.text?.substring(0, 150) || '';
+      console.log(`[AIProvider]     [${idx}] role=${msg.role}, text="${text}${text.length >= 150 ? '...' : ''}"`);
+    });
+    console.log('[AIProvider]   generationConfig: temperature=0.7, maxOutputTokens=400');
+
+    // ===== 診断情報ログ =====
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${this.apiKey}`;
+    console.log('[AIProvider] 🔍 API詳細情報:');
+    console.log('[AIProvider]   URL:', apiUrl.substring(0, 80) + '...');
+    console.log('[AIProvider]   API Key存在:', !!this.apiKey);
+    console.log('[AIProvider]   API Key長:', this.apiKey?.length || 0);
+    console.log('[AIProvider]   Payload サイズ:', JSON.stringify(payload).length);
+    console.log('[AIProvider]   Node.js:', process.version);
+
+    let response;
+    try {
+      console.log('[AIProvider] 🌐 Fetch開始...');
+      response = await fetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: contents,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 150,
-          },
-        }),
+        body: JSON.stringify(payload),
+        timeout: 30000,  // 30秒タイムアウト
+      });
+      console.log('[AIProvider] ✅ Fetch成功（HTTP ' + response.status + '）');
+    } catch (fetchError) {
+      console.error('[AIProvider] ❌ Fetch 失敗（例外）');
+      console.error('[AIProvider]   Error Type:', fetchError.constructor.name);
+      console.error('[AIProvider]   Error Message:', fetchError.message);
+      console.error('[AIProvider]   Error Code:', fetchError.code);
+      console.error('[AIProvider]   Error Cause:', fetchError.cause);
+      if (fetchError.stack) {
+        console.error('[AIProvider]   Stack:', fetchError.stack.split('\n').slice(0, 5).join('\n'));
       }
-    );
+
+      // より詳細な診断
+      if (fetchError.message.includes('ENOTFOUND')) {
+        console.error('[AIProvider]   >>> DNS 解決失敗: generativelanguage.googleapis.com にアクセスできません');
+      } else if (fetchError.message.includes('ECONNREFUSED')) {
+        console.error('[AIProvider]   >>> 接続拒否: サーバーが応答していません');
+      } else if (fetchError.message.includes('timeout')) {
+        console.error('[AIProvider]   >>> タイムアウト: 30秒以内に応答がありません');
+      } else if (fetchError.message.includes('ECONNRESET')) {
+        console.error('[AIProvider]   >>> 接続リセット: サーバーが切断しました');
+      }
+
+      throw new Error(`Fetch failed: ${fetchError.message} (${fetchError.code})`);
+    }
 
     if (!response.ok) {
       const errorData = await response.text();
       console.error('[AIProvider] ❌ Gemini API HTTP Error:', response.status);
-      console.error('[AIProvider]   Response:', errorData);
+      console.error('[AIProvider]   Response Body:', errorData.substring(0, 500));
       throw new Error(`Gemini API error: ${response.status} - ${errorData}`);
     }
 
     const data = await response.json();
     console.log('[AIProvider] ✅ Gemini response received');
     console.log('[AIProvider]   Candidates:', data?.candidates?.length);
+    console.log('[AIProvider]   finishReason:', data?.candidates?.[0]?.finishReason);
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+    // 複数parts を結合
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const reply = parts.map(p => p.text || '').join('') ||
       'すみません。返答を生成できませんでした。';
 
-    console.log('[AIProvider]   Reply preview:', reply.substring(0, 50) + (reply.length > 50 ? '...' : ''));
+    console.log('[AIProvider]   Parts count:', parts.length);
+    console.log('[AIProvider]   Reply length:', reply.length);
+    console.log('[AIProvider] 📝 Reply FULL TEXT:');
+    console.log(reply);
+    console.log('[AIProvider]   Reply preview:', reply.substring(0, 100) + (reply.length > 100 ? '...' : ''));
     return reply;
   }
 
@@ -333,23 +418,13 @@ class AIProvider {
   }
 
   /**
-   * デモモード：ローカル返答
+   * デモモード：廃止（エラーは throw して返す）
+   * fallback response を完全に無効化
    */
   getDemoResponse(userText) {
-    const demoResponses = [
-      '素晴らしい質問ですね。まず小さな目標から始めることが大切です。',
-      'そうですか。あなたのペースで進めていくことが重要です。一緒に頑張りましょう。',
-      'それは良い試みですね。継続することが成功のカギですよ。',
-      'ご指摘ありがとうございます。あなたの目標に合わせてサポートします。',
-      'その考え方は素敵ですね。一歩一歩前に進んでいきましょう。',
-    ];
-
-    const response =
-      demoResponses[Math.floor(Math.random() * demoResponses.length)];
-    console.log(
-      `[AIProvider] 📋 Demo response: "${response.substring(0, 30)}..."`
-    );
-    return response;
+    const msg = 'Demo mode is disabled. Please provide valid API key.';
+    console.error(`[AIProvider] ❌ ${msg}`);
+    throw new Error(msg);
   }
 }
 

@@ -56,24 +56,38 @@ app.post('/api/gemini-coach', async (req, res) => {
   }
 
   try {
-    // lunaContext を Firebase から取得（ある場合）
+    // ユーザープロフィール（interview + aiMemory）を Firebase から取得
+    let userProfile = null;
     if (db && userId) {
       try {
-        console.log('[API] Fetching lunaContext for userId:', userId);
+        console.log('[API] Fetching user profile for userId:', userId);
         const userDoc = await db.collection('users').doc(userId).get();
-        if (userDoc.exists && userDoc.data().lunaContext) {
-          const lunaContext = userDoc.data().lunaContext;
-          console.log('[API] ✅ lunaContext found:', lunaContext);
-          aiProvider.setLunaContext(lunaContext);
+        if (userDoc.exists) {
+          userProfile = userDoc.data();
+          console.log('[API] ✅ User profile found');
+          console.log('[API]   - username:', userProfile.username);
+          console.log('[API]   - interview:', userProfile.interview ? 'exists' : 'not found');
+          console.log('[API]   - aiMemory:', userProfile.aiMemory ? 'exists' : 'not found');
+
+          // aiProvider にプロフィール情報をセット
+          aiProvider.setUserProfile(userProfile);
+
+          // 互換性のため、lunaContext もセット
+          if (userProfile.lunaContext) {
+            aiProvider.setLunaContext(userProfile.lunaContext);
+          }
         } else {
-          console.log('[API] ℹ️  No lunaContext found for userId:', userId);
+          console.log('[API] ℹ️  User document not found for userId:', userId);
+          aiProvider.setUserProfile(null);
           aiProvider.setLunaContext(null);
         }
       } catch (fbErr) {
-        console.warn('[API] ⚠️  Failed to fetch lunaContext:', fbErr.message);
+        console.warn('[API] ⚠️  Failed to fetch user profile:', fbErr.message);
+        aiProvider.setUserProfile(null);
         aiProvider.setLunaContext(null);
       }
     } else {
+      aiProvider.setUserProfile(null);
       aiProvider.setLunaContext(null);
     }
 
@@ -93,16 +107,48 @@ app.post('/api/gemini-coach', async (req, res) => {
       provider: aiProvider.provider.toUpperCase()
     });
   } catch (error) {
-    console.error('[API] ❌ Error:', error.message);
-    console.error('[API] Full Error:', error);
+    console.error('[API] ❌ ❌ ❌ エラーが発生しました ❌ ❌ ❌');
+    console.error('[API]');
+    console.error('[API] 【エラー詳細情報】');
+    console.error('[API]   Error Type:', error.constructor.name);
+    console.error('[API]   Error Message:', error.message);
+    console.error('[API]   Error Code:', error.code || 'N/A');
+    console.error('[API]   Error Name:', error.name);
+    console.error('[API]   Has Cause:', !!error.cause);
+    if (error.cause) {
+      console.error('[API]   Cause:', error.cause);
+    }
+    console.error('[API]');
+    console.error('[API] 【スタックトレース】');
+    if (error.stack) {
+      error.stack.split('\n').slice(0, 10).forEach(line => {
+        console.error('[API]   ' + line);
+      });
+    }
+    console.error('[API]');
+    console.error('[API] 【診断情報】');
+    console.error('[API]   userId:', userId || 'N/A');
+    console.error('[API]   Provider:', aiProvider.provider);
+    console.error('[API]   API Key exists:', !!process.env.GEMINI_API_KEY);
+    console.error('[API]   Node version:', process.version);
+    console.error('[API]');
     console.log('[API] ════════════════════════════════════════');
 
-    res.status(500).json({
-      error: `Failed to call ${aiProvider.provider.toUpperCase()} API`,
-      message: error.message,
-      details: error.toString(),
+    // エラーレスポンスをクライアントに返す（定型文ではなくエラー内容）
+    const errorMessage = error.message || 'Unknown error';
+    const errorDetails = {
+      error: `${aiProvider.provider.toUpperCase()} API Error`,
+      message: errorMessage,
+      errorName: error.name,
+      errorCode: error.code,
+      timestamp: new Date().toISOString(),
       success: false
-    });
+    };
+
+    // ログにもエラー詳細を出力
+    console.error('[API] Error Response:', errorDetails);
+
+    res.status(500).json(errorDetails);
   }
 });
 

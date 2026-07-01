@@ -1818,6 +1818,765 @@ body.detail-mode #compact-home{display:none !important;}
   .achv-badge .ab-icon{font-size:1.15rem;}
   .achv-badge span:not(.ab-icon){font-size:.5rem;}
 }
+
+/* ===== アプリコンテナ構造（スマホアプリ化） ===== */
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#app-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  z-index: 1;
+}
+
+#pages-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== 共通ナビゲーションバー（確実な固定） ===== */
+#bottom-navbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--bg2);
+  border-top: 1px solid var(--bg3);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+  order: 2;
+}
+
+.bottom-nav-btn {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bottom-nav-btn:hover {
+  color: var(--gold);
+}
+
+.bottom-nav-btn.active {
+  color: var(--gold2);
+  border-top: 3px solid var(--gold);
+}
+
+.bottom-nav-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.bottom-nav-btn span {
+  font-weight: 500;
+}
+
+/* ===== ページセクション（統一ルール） ===== */
+#main-screen,
+#sh-training,
+#sh-nutrition,
+#sh-adventure,
+#sh-progress,
+#coach-modal {
+  padding-bottom: 60px !important;
+  min-height: 100%;
+}
+
+/* ===== モバイル対応 ===== */
+@media (max-width: 480px) {
+  #bottom-navbar {
+    height: 56px;
+  }
+
+  #main-screen,
+  #sh-training,
+  #sh-nutrition,
+  #sh-adventure,
+  #sh-progress {
+    padding-bottom: 56px !important;
+  }
+
+  .bottom-nav-btn {
+    font-size: 10px;
+  }
+
+  .bottom-nav-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ===== iOS Safe Area 対応 ===== */
+@supports (padding: max(0px)) {
+  #bottom-navbar {
+    height: 60px;
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+
+  #main-screen,
+  #sh-training,
+  #sh-nutrition,
+  #sh-adventure,
+  #sh-progress {
+    padding-bottom: max(60px, env(safe-area-inset-bottom) + 60px) !important;
+  }
+}
+
+/* ===== 運動（トレーニング）タブ ===== */
+#sh-training{
+  width:100%;flex-direction:column;overflow-y:auto;
+}
+
+.training-container{
+  max-width:100%;padding:16px;
+}
+
+/* トレーナーメッセージ（カイト/セラ） */
+.trainer-message{
+  background:var(--bg2);border-radius:10px;padding:14px;
+  margin-bottom:20px;border-left:4px solid var(--gold2);
+}
+
+.trainer-info{
+  display:flex;gap:12px;align-items:flex-start;
+}
+
+.trainer-avatar{
+  width:50px;height:50px;border-radius:8px;
+  object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,0.2);
+  flex-shrink:0;
+}
+
+.trainer-name{
+  font-size:0.9rem;font-weight:700;color:var(--gold2);
+  margin-bottom:4px;
+}
+
+.trainer-speech{
+  font-size:0.95rem;color:var(--fg1);line-height:1.5;
+}
+
+.training-header{
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  color:white;border-radius:12px;padding:16px;margin-bottom:24px;
+  box-shadow:0 4px 12px rgba(102,126,234,0.3);
+}
+
+.training-title{
+  font-size:1.2rem;font-weight:700;margin-bottom:12px;
+}
+
+.training-summary{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+
+.training-stat{
+  background:rgba(255,255,255,0.15);border-radius:8px;padding:12px;
+  text-align:center;
+}
+
+.ts-label{
+  font-size:0.75rem;opacity:0.9;margin-bottom:4px;
+}
+
+.ts-value{
+  font-size:1.8rem;font-weight:700;
+}
+
+.training-progress{
+  background:rgba(255,255,255,0.15);border-radius:8px;padding:12px;
+}
+
+.ts-bar{
+  height:8px;background:rgba(255,255,255,0.3);border-radius:4px;
+  margin:8px 0;overflow:hidden;
+}
+
+.ts-bar-fill{
+  height:100%;background:linear-gradient(90deg,#ffd700,#ffed4e);
+  transition:width 0.4s ease;
+}
+
+.ts-percent{
+  font-size:0.9rem;font-weight:600;
+}
+
+.training-form{
+  background:var(--bg2);border-radius:12px;padding:20px;
+  margin-bottom:24px;
+}
+
+.training-step{
+  margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--bg3);
+}
+
+.training-step:last-child{
+  border-bottom:none;margin-bottom:0;padding-bottom:0;
+}
+
+.step-title{
+  font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--fg1);
+}
+
+.mets-info{
+  font-size:0.75rem;color:var(--muted);margin-bottom:12px;
+}
+
+.category-buttons,.mets-buttons,.time-buttons{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:8px;margin-bottom:12px;
+}
+
+.cat-btn,.mets-btn,.time-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;background:var(--bg3);border:2px solid transparent;
+  border-radius:8px;cursor:pointer;font-size:0.75rem;
+  color:var(--fg2);transition:all 0.2s ease;font-family:inherit;
+}
+
+.cat-btn:hover,.mets-btn:hover,.time-btn:hover{
+  background:var(--bg1);border-color:var(--gold);
+}
+
+.cat-btn.active,.mets-btn.active,.time-btn.active{
+  background:var(--gold2);border-color:var(--gold);color:white;font-weight:700;
+}
+
+.cat-icon,.mets-level{
+  font-size:1.5rem;margin-bottom:4px;
+}
+
+.mets-value{
+  font-weight:700;font-size:0.9rem;
+}
+
+.mets-label{
+  font-size:0.65rem;color:var(--muted);
+}
+
+.time-custom{
+  display:flex;gap:8px;align-items:center;margin-top:12px;
+}
+
+.time-custom label{
+  font-size:0.9rem;font-weight:600;
+}
+
+.time-custom input{
+  flex:1;padding:8px;border:1px solid var(--bg3);border-radius:6px;
+  background:var(--bg1);color:var(--fg1);font-family:inherit;
+}
+
+.time-custom button{
+  padding:8px 16px;background:var(--gold2);color:white;border:none;
+  border-radius:6px;cursor:pointer;font-weight:600;font-size:0.85rem;
+  transition:background 0.2s;
+}
+
+.time-custom button:hover{
+  background:var(--gold);
+}
+
+.selected-info{
+  font-size:0.85rem;color:var(--gold2);background:rgba(255,215,0,0.08);
+  padding:8px 12px;border-radius:6px;margin-top:12px;border-left:3px solid var(--gold2);
+}
+
+.training-summary-box{
+  background:var(--bg3);border-radius:8px;padding:16px;
+  margin-bottom:16px;border-left:4px solid var(--gold2);
+}
+
+.summary-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:0.95rem;padding:8px 0;
+}
+
+.summary-row span{
+  color:var(--muted);font-weight:500;
+}
+
+.summary-row strong{
+  color:var(--fg1);font-weight:700;
+}
+
+.summary-divider{
+  height:1px;background:var(--bg2);margin:12px 0;
+}
+
+.summary-result{
+  font-size:1.1rem;color:var(--gold2);
+}
+
+.summary-result strong{
+  color:var(--gold);font-size:1.3rem;
+}
+
+.action-buttons{
+  display:grid;grid-template-columns:2fr 1fr;gap:8px;
+}
+
+.btn-primary{
+  padding:14px 20px;background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;border:none;border-radius:8px;font-weight:700;
+  cursor:pointer;font-size:0.95rem;transition:all 0.2s;
+  font-family:inherit;
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);box-shadow:0 6px 16px rgba(102,126,234,0.4);
+}
+
+.btn-primary:active{
+  transform:translateY(0);
+}
+
+.btn-secondary{
+  padding:14px 20px;background:var(--bg3);color:var(--fg2);
+  border:1px solid var(--bg1);border-radius:8px;font-weight:600;
+  cursor:pointer;font-size:0.85rem;transition:all 0.2s;
+  font-family:inherit;
+}
+
+.btn-secondary:hover{
+  background:var(--bg1);color:var(--fg1);
+}
+
+.training-logs-section{
+  background:var(--bg2);border-radius:12px;padding:16px;
+}
+
+.logs-title{
+  font-size:0.95rem;font-weight:700;margin-bottom:12px;color:var(--fg1);
+}
+
+.training-logs{
+  display:flex;flex-direction:column;gap:8px;
+}
+
+.logs-empty{
+  text-align:center;color:var(--muted);padding:20px;font-size:0.85rem;
+}
+
+.training-log-item{
+  background:var(--bg3);padding:12px;border-radius:8px;
+  border-left:3px solid var(--gold2);display:flex;
+  justify-content:space-between;align-items:center;
+}
+
+.log-info{
+  flex:1;
+}
+
+.log-title{
+  font-weight:700;font-size:0.95rem;color:var(--fg1);
+  margin-bottom:4px;
+}
+
+.log-detail{
+  font-size:0.75rem;color:var(--muted);
+}
+
+.log-time{
+  font-size:0.75rem;color:var(--muted);margin-right:12px;
+}
+
+.log-points{
+  font-weight:700;color:var(--gold2);font-size:1.1rem;
+  text-align:right;
+}
+
+.log-delete{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:1rem;padding:4px 8px;transition:color 0.2s;
+  margin-left:8px;
+}
+
+.log-delete:hover{
+  color:#e74c3c;
+}
+
+/* ===== 栄養（栄養管理）タブ ===== */
+#sh-nutrition{
+  width:100%;flex-direction:column;overflow-y:auto;
+}
+
+.nutrition-container{
+  max-width:100%;padding:16px;
+}
+
+.nutrition-header{
+  background:linear-gradient(135deg,#2ecc71 0%,#27ae60 100%);
+  color:white;border-radius:12px;padding:16px;margin-bottom:24px;
+  box-shadow:0 4px 12px rgba(46,204,113,0.3);
+}
+
+.nutrition-title{
+  font-size:1.2rem;font-weight:700;margin-bottom:12px;
+}
+
+.nutrition-summary{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+
+.nutrition-stat{
+  background:rgba(255,255,255,0.15);border-radius:8px;padding:12px;
+  text-align:center;
+}
+
+.ns-label{
+  font-size:0.75rem;opacity:0.9;margin-bottom:4px;
+}
+
+.ns-value{
+  font-size:1.8rem;font-weight:700;
+}
+
+.ns-unit{
+  font-size:0.75rem;opacity:0.7;
+}
+
+.nutrition-progress{
+  background:rgba(255,255,255,0.15);border-radius:8px;padding:12px;
+}
+
+.ns-bar{
+  height:8px;background:rgba(255,255,255,0.3);border-radius:4px;
+  margin:8px 0;overflow:hidden;
+}
+
+.ns-bar-fill{
+  height:100%;background:linear-gradient(90deg,#2ecc71,#27ae60);
+  transition:width 0.4s ease;
+}
+
+.ns-balance{
+  font-size:0.85rem;font-weight:600;
+}
+
+.nutrition-form{
+  background:var(--bg2);border-radius:12px;padding:20px;
+  margin-bottom:24px;
+}
+
+.nutrition-step{
+  margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--bg3);
+}
+
+.nutrition-step:last-child{
+  border-bottom:none;margin-bottom:0;padding-bottom:0;
+}
+
+.meal-type-buttons{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+  margin-bottom:12px;
+}
+
+.meal-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px;background:var(--bg3);border:2px solid transparent;
+  border-radius:8px;cursor:pointer;font-size:0.85rem;
+  color:var(--fg2);transition:all 0.2s ease;font-family:inherit;
+}
+
+.meal-btn:hover{
+  background:var(--bg1);border-color:var(--gold);
+}
+
+.meal-btn.active{
+  background:linear-gradient(135deg,#2ecc71,#27ae60);border-color:#27ae60;
+  color:white;font-weight:700;
+}
+
+.meal-icon{
+  font-size:1.5rem;margin-bottom:4px;
+}
+
+.food-category{
+  margin-bottom:16px;
+}
+
+.category-label{
+  font-size:0.9rem;font-weight:700;margin-bottom:8px;color:var(--fg1);
+}
+
+.food-options{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));
+  gap:6px;
+}
+
+.food-btn{
+  display:flex;align-items:center;justify-content:center;
+  padding:10px;background:var(--bg3);border:2px solid transparent;
+  border-radius:6px;cursor:pointer;font-size:0.75rem;
+  color:var(--fg2);transition:all 0.2s ease;font-family:inherit;
+}
+
+.food-btn:hover{
+  background:var(--bg1);border-color:var(--gold);
+}
+
+.food-btn.active{
+  background:var(--gold2);border-color:var(--gold);
+  color:white;font-weight:700;
+}
+
+.food-selected{
+  font-size:0.75rem;color:var(--gold2);background:rgba(46,204,113,0.08);
+  padding:6px 8px;border-radius:4px;margin-top:6px;
+  border-left:2px solid var(--gold2);
+}
+
+.nutrition-summary-box{
+  background:var(--bg3);border-radius:8px;padding:16px;
+  margin-bottom:16px;border-left:4px solid var(--gold2);
+}
+
+.nutrition-ai-comment{
+  background:var(--bg2);border-radius:12px;padding:16px;
+  margin-bottom:24px;
+}
+
+.ai-comment-label{
+  font-size:0.95rem;font-weight:700;margin-bottom:12px;color:var(--fg1);
+}
+
+.ai-comment-box{
+  background:var(--bg3);padding:12px;border-radius:8px;
+  border-left:3px solid var(--gold2);color:var(--fg2);
+  font-size:0.9rem;line-height:1.5;
+}
+
+.nutrition-logs-section{
+  background:var(--bg2);border-radius:12px;padding:16px;
+}
+
+.nutrition-logs{
+  display:flex;flex-direction:column;gap:8px;
+}
+
+.nutrition-log-item{
+  background:var(--bg3);padding:12px;border-radius:8px;
+  border-left:3px solid var(--gold2);display:flex;
+  justify-content:space-between;align-items:center;
+}
+
+.nut-log-info{
+  flex:1;
+}
+
+.nut-log-title{
+  font-weight:700;font-size:0.95rem;color:var(--fg1);
+  margin-bottom:4px;
+}
+
+.nut-log-detail{
+  font-size:0.75rem;color:var(--muted);
+}
+
+.nut-log-time{
+  font-size:0.75rem;color:var(--muted);margin-right:12px;
+}
+
+.nut-log-score{
+  font-weight:700;color:var(--gold2);font-size:1rem;
+  text-align:right;
+}
+
+.nut-log-delete{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:1rem;padding:4px 8px;transition:color 0.2s;
+  margin-left:8px;
+}
+
+.nut-log-delete:hover{
+  color:#e74c3c;
+}
+
+/* ===== キャラクターベースUI：キャラ会議室 ===== */
+.character-meeting-room{
+  padding:0;
+}
+
+/* ルナのメインメッセージ */
+.luna-main-message{
+  background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.05));
+  border:1px solid rgba(102,126,234,0.2);border-radius:12px;
+  padding:16px;margin:0 0 20px 0;
+}
+
+.luna-greeting{
+  display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;
+}
+
+.luna-avatar-sm{
+  width:48px;height:48px;border-radius:8px;object-fit:cover;
+  box-shadow:0 2px 8px rgba(102,126,234,0.3);flex-shrink:0;
+}
+
+.luna-msg-box{
+  flex:1;
+}
+
+.luna-name{
+  font-size:0.9rem;font-weight:700;color:var(--gold2);margin-bottom:4px;
+}
+
+.luna-speech{
+  font-size:0.95rem;color:var(--fg1);line-height:1.5;
+}
+
+.luna-missions{
+  background:rgba(255,255,255,0.04);border-radius:8px;padding:12px;
+}
+
+.missions-label{
+  font-size:0.8rem;font-weight:700;color:var(--gold2);
+  text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;
+}
+
+.missions-list{
+  display:flex;flex-direction:column;gap:6px;
+}
+
+.mission-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px;background:rgba(102,126,234,0.08);border-radius:6px;
+  font-size:0.85rem;color:var(--fg2);border-left:2px solid var(--gold2);
+}
+
+.mission-icon{
+  font-size:1rem;flex-shrink:0;
+}
+
+/* キャラクター状態レポート */
+.character-reports{
+  padding:0;
+}
+
+.report-title{
+  font-size:0.95rem;font-weight:700;color:var(--fg1);
+  margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em;
+}
+
+.character-card{
+  background:var(--bg2);border-radius:10px;padding:14px;
+  margin-bottom:12px;border-left:4px solid;
+  transition:all 0.2s;
+}
+
+.character-card.char-kaito{
+  border-left-color:#e74c3c;
+}
+
+.character-card.char-sera{
+  border-left-color:#2ecc71;
+}
+
+.character-card.char-pixe{
+  border-left-color:#f39c12;
+}
+
+.char-header{
+  display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;
+}
+
+.char-portrait-sm{
+  width:40px;height:40px;border-radius:6px;object-fit:cover;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);flex-shrink:0;
+}
+
+.char-info{
+  flex:1;
+}
+
+.char-name{
+  font-size:0.9rem;font-weight:700;color:var(--fg1);margin-bottom:2px;
+}
+
+.char-status{
+  font-size:0.8rem;color:var(--muted);font-style:italic;
+}
+
+.char-stats{
+  background:rgba(0,0,0,0.1);border-radius:6px;padding:10px;
+  margin-bottom:10px;display:flex;flex-direction:column;gap:6px;
+}
+
+.stat-line{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:0.85rem;
+}
+
+.stat-line span{
+  color:var(--muted);
+}
+
+.stat-line strong{
+  color:var(--gold2);font-weight:700;
+}
+
+.char-action-btn{
+  width:100%;padding:10px;background:var(--gold2);
+  color:white;border:none;border-radius:6px;
+  font-weight:600;font-size:0.85rem;cursor:pointer;
+  transition:all 0.2s;font-family:inherit;
+}
+
+.char-action-btn:hover{
+  background:var(--gold);transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(255,215,0,0.3);
+}
+
+.char-action-btn:active{
+  transform:translateY(0);
+}
+
+/* レスポンシブ */
+@media(max-width:480px){
+  .luna-greeting{flex-direction:column;align-items:center;text-align:center;}
+  .luna-msg-box{text-align:center;}
+  .missions-list{gap:4px;}
+  .mission-item{justify-content:center;}
+  .char-header{flex-direction:column;align-items:center;text-align:center;}
+  .char-info{text-align:center;}
+  .stat-line{justify-content:center;gap:16px;}
+}
 </style>
 <!-- 不要なJS読み込みをコメントアウト（필要時に有効化） -->
 <!-- <script src="./app-safety.js"></script> -->
@@ -3942,6 +4701,11 @@ body:not(.app-active) .jump-fab{ display: none !important; }
 </head>
 <body>
 
+<!-- ===== アプリコンテナ（ナビゲーション統合） ===== -->
+<div id="app-container">
+  <!-- ページ管理レイヤー -->
+  <div id="pages-wrapper">
+
 <!-- オーロラ背景レイヤー＋エフェクト（ファンタジー演出） -->
 <div class="aurora-stage" aria-hidden="true">
   <div class="aurora-band b1"></div>
@@ -4196,6 +4960,114 @@ body:not(.app-active) .jump-fab{ display: none !important; }
       </div>
       <div id="qol-trend-content">
         <div class="qol-trend-empty">まだ記録がありません。今日の調子を入れてみよう。</div>
+      </div>
+    </div>
+
+    <!-- ===== キャラ会議室（キャラクターベースUI） ===== -->
+    <div class="character-meeting-room">
+      <!-- ルナからのメッセージ -->
+      <div class="luna-main-message">
+        <div class="luna-greeting">
+          <img src="./image/runa-sabun%20(2).png" alt="ルナ" class="luna-avatar-sm">
+          <div class="luna-msg-box">
+            <div class="luna-name">ルナ（AIコーチ）</div>
+            <div class="luna-speech" id="luna-greeting-text">おはよう！今日も一緒に頑張ろう</div>
+          </div>
+        </div>
+        <div class="luna-missions">
+          <div class="missions-label">📋 今日のミッション</div>
+          <div class="missions-list">
+            <div class="mission-item" id="mission-training">
+              <span class="mission-icon">⚔️</span>
+              <span>カイトと一緒に運動を記録する</span>
+            </div>
+            <div class="mission-item" id="mission-nutrition">
+              <span class="mission-icon">🌿</span>
+              <span>セラに食事内容を報告する</span>
+            </div>
+            <div class="mission-item" id="mission-habit">
+              <span class="mission-icon">✨</span>
+              <span>ピクセで習慣を育てる</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- キャラ達の状態レポート -->
+      <div class="character-reports">
+        <div class="report-title">🎭 キャラ達の状態</div>
+
+        <!-- カイト（運動） -->
+        <div class="character-card char-kaito">
+          <div class="char-header">
+            <img src="./image/kaito-sabun%20(1).png" alt="カイト" class="char-portrait-sm">
+            <div class="char-info">
+              <div class="char-name">⚔️ カイト（運動の師）</div>
+              <div class="char-status" id="kaito-status">「今日の運動はまだですね」</div>
+            </div>
+          </div>
+          <div class="char-stats">
+            <div class="stat-line">
+              <span>今日の運動</span>
+              <strong id="kaito-today">0分</strong>
+            </div>
+            <div class="stat-line">
+              <span>目標進捗</span>
+              <strong id="kaito-progress">0%</strong>
+            </div>
+          </div>
+          <button class="char-action-btn" onclick="window.navigateTo('training')">
+            運動を記録 →
+          </button>
+        </div>
+
+        <!-- セラ（栄養） -->
+        <div class="character-card char-sera">
+          <div class="char-header">
+            <img src="./image/sera-sabun%20(1).png" alt="セラ" class="char-portrait-sm">
+            <div class="char-info">
+              <div class="char-name">🌿 セラ（栄養の巫女）</div>
+              <div class="char-status" id="sera-status">「栄養バランスを確認しましょう」</div>
+            </div>
+          </div>
+          <div class="char-stats">
+            <div class="stat-line">
+              <span>今日のスコア</span>
+              <strong id="sera-today">0/9</strong>
+            </div>
+            <div class="stat-line">
+              <span>バランス</span>
+              <strong id="sera-balance">データなし</strong>
+            </div>
+          </div>
+          <button class="char-action-btn" onclick="window.navigateTo('nutrition')">
+            食事を報告 →
+          </button>
+        </div>
+
+        <!-- ピクセ（習慣） -->
+        <div class="character-card char-pixe">
+          <div class="char-header">
+            <img src="./image/pikuse-sabun%20(1).png" alt="ピクセ" class="char-portrait-sm">
+            <div class="char-info">
+              <div class="char-name">✨ ピクセ（習慣の妖精）</div>
+              <div class="char-status" id="pixe-status">「習慣を育てましょう」</div>
+            </div>
+          </div>
+          <div class="char-stats">
+            <div class="stat-line">
+              <span>連続記録</span>
+              <strong id="pixe-streak">0週間</strong>
+            </div>
+            <div class="stat-line">
+              <span>獲得バッジ</span>
+              <strong id="pixe-badges">0個</strong>
+            </div>
+          </div>
+          <button class="char-action-btn" onclick="window.navigateTo('progress')">
+            習慣を確認 →
+          </button>
+        </div>
       </div>
     </div>
 
@@ -4718,6 +5590,352 @@ body:not(.app-active) .jump-fab{ display: none !important; }
     </div>
 
   </main>
+</div>
+
+<!-- ===== 運動（トレーニング）タブ ===== -->
+<div id="sh-training" class="page-content" style="display:none;">
+  <div class="training-container">
+    <!-- ヘッダー：今日のサマリー -->
+    <div class="training-header">
+      <div class="training-title">⚔️ 運動を記録</div>
+      <div class="training-summary">
+        <div class="training-stat">
+          <div class="ts-label">今日のポイント</div>
+          <div class="ts-value" id="training-today-points">0</div>
+        </div>
+        <div class="training-progress">
+          <div class="ts-label">目標進捗</div>
+          <div class="ts-bar"><div class="ts-bar-fill" id="training-bar-fill" style="width:0%"></div></div>
+          <div class="ts-percent" id="training-percent">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- カイトからのコーチング -->
+    <div class="trainer-message">
+      <div class="trainer-info">
+        <img src="./image/kaito-sabun%20(1).png" alt="カイト" class="trainer-avatar">
+        <div>
+          <div class="trainer-name">⚔️ カイト（運動の師）</div>
+          <div class="trainer-speech" id="kaito-message">修練に来たか。今日はどんな運動をした？</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインフォーム -->
+    <div class="training-form">
+      <!-- ステップ1：カテゴリ選択 -->
+      <div class="training-step">
+        <div class="step-title">1️⃣ 運動の種類を選ぶ</div>
+        <div class="category-buttons">
+          <button class="cat-btn" data-category="walking">
+            <span class="cat-icon">🚶</span>
+            <span>ウォーキング</span>
+          </button>
+          <button class="cat-btn" data-category="running">
+            <span class="cat-icon">🏃</span>
+            <span>ランニング</span>
+          </button>
+          <button class="cat-btn" data-category="strength">
+            <span class="cat-icon">💪</span>
+            <span>筋トレ</span>
+          </button>
+          <button class="cat-btn" data-category="stretch">
+            <span class="cat-icon">🧘</span>
+            <span>ストレッチ</span>
+          </button>
+          <button class="cat-btn" data-category="other">
+            <span class="cat-icon">🎯</span>
+            <span>その他</span>
+          </button>
+        </div>
+        <div class="selected-info" id="selected-category" style="display:none;">
+          選択済み: <strong id="category-display"></strong>
+        </div>
+      </div>
+
+      <!-- ステップ2：METs選択 -->
+      <div class="training-step">
+        <div class="step-title">2️⃣ 強度を選ぶ（METs値）</div>
+        <div class="mets-info">
+          <small>数値が大きいほど高強度です</small>
+        </div>
+        <div class="mets-buttons">
+          <button class="mets-btn" data-mets="3">
+            <span class="mets-level">🟢</span>
+            <span class="mets-value">3 METs</span>
+            <span class="mets-label">軽い</span>
+          </button>
+          <button class="mets-btn" data-mets="5">
+            <span class="mets-level">🟡</span>
+            <span class="mets-value">5 METs</span>
+            <span class="mets-label">普通</span>
+          </button>
+          <button class="mets-btn" data-mets="6">
+            <span class="mets-level">🟠</span>
+            <span class="mets-value">6 METs</span>
+            <span class="mets-label">きつい</span>
+          </button>
+          <button class="mets-btn" data-mets="8">
+            <span class="mets-level">🔴</span>
+            <span class="mets-value">8 METs</span>
+            <span class="mets-label">高強度</span>
+          </button>
+          <button class="mets-btn" data-mets="10">
+            <span class="mets-level">🔴🔴</span>
+            <span class="mets-value">10 METs</span>
+            <span class="mets-label">最高強度</span>
+          </button>
+        </div>
+        <div class="selected-info" id="selected-mets" style="display:none;">
+          選択済み: <strong id="mets-display"></strong> METs
+        </div>
+      </div>
+
+      <!-- ステップ3：時間入力 -->
+      <div class="training-step">
+        <div class="step-title">3️⃣ 運動時間を入力</div>
+        <div class="time-buttons">
+          <button class="time-btn" data-time="5">5分</button>
+          <button class="time-btn" data-time="10">10分</button>
+          <button class="time-btn" data-time="15">15分</button>
+          <button class="time-btn" data-time="30">30分</button>
+        </div>
+        <div class="time-custom">
+          <label>カスタム：</label>
+          <input type="number" id="custom-time" placeholder="分数" min="1" max="180">
+          <button id="custom-time-btn">設定</button>
+        </div>
+        <div class="selected-info" id="selected-time" style="display:none;">
+          選択済み: <strong id="time-display"></strong> 分
+        </div>
+      </div>
+
+      <!-- ステップ4：確認・記録 -->
+      <div class="training-step">
+        <div class="step-title">4️⃣ 確認して記録</div>
+        <div class="training-summary-box">
+          <div class="summary-row">
+            <span>運動:</span>
+            <strong id="summary-category">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>強度:</span>
+            <strong id="summary-mets">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>時間:</span>
+            <strong id="summary-time">-</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row summary-result">
+            <span>ポイント:</span>
+            <strong id="summary-points">0</strong> 点 ✨
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button id="training-record-btn" class="btn-primary">記録する</button>
+          <button id="training-reset-btn" class="btn-secondary">リセット</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 記録済み一覧 -->
+    <div class="training-logs-section">
+      <div class="logs-title">📋 今日の記録</div>
+      <div class="training-logs" id="training-logs">
+        <div class="logs-empty">まだ記録がありません</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 栄養（栄養管理）タブ ===== -->
+<div id="sh-nutrition" class="page-content" style="display:none;">
+  <div class="nutrition-container">
+    <!-- ヘッダー：今日のサマリー -->
+    <div class="nutrition-header">
+      <div class="nutrition-title">🌿 栄養を記録</div>
+      <div class="nutrition-summary">
+        <div class="nutrition-stat">
+          <div class="ns-label">今日のスコア</div>
+          <div class="ns-value" id="nutrition-today-score">0</div>
+          <div class="ns-unit">/ 9</div>
+        </div>
+        <div class="nutrition-progress">
+          <div class="ns-label">バランス状況</div>
+          <div class="ns-bar"><div class="ns-bar-fill" id="nutrition-bar-fill" style="width:0%"></div></div>
+          <div class="ns-balance" id="nutrition-balance">データなし</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- セラからのコーチング -->
+    <div class="trainer-message">
+      <div class="trainer-info">
+        <img src="./image/sera-sabun%20(1).png" alt="セラ" class="trainer-avatar">
+        <div>
+          <div class="trainer-name">🌿 セラ（栄養の巫女）</div>
+          <div class="trainer-speech" id="sera-message">今日は何を召し上がりました？栄養バランスを確認しましょう</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインフォーム -->
+    <div class="nutrition-form">
+      <!-- ステップ1：食事タイプ選択 -->
+      <div class="nutrition-step">
+        <div class="step-title">1️⃣ どの食事ですか？</div>
+        <div class="meal-type-buttons">
+          <button class="meal-btn" data-type="breakfast">
+            <span class="meal-icon">🌅</span>
+            <span>朝食</span>
+          </button>
+          <button class="meal-btn" data-type="lunch">
+            <span class="meal-icon">☀️</span>
+            <span>昼食</span>
+          </button>
+          <button class="meal-btn" data-type="dinner">
+            <span class="meal-icon">🌙</span>
+            <span>夕食</span>
+          </button>
+          <button class="meal-btn" data-type="snack">
+            <span class="meal-icon">🍪</span>
+            <span>間食</span>
+          </button>
+        </div>
+        <div class="selected-info" id="selected-type" style="display:none;">
+          選択済み: <strong id="type-display"></strong>
+        </div>
+      </div>
+
+      <!-- ステップ2：食事内容選択 -->
+      <div class="nutrition-step">
+        <div class="step-title">2️⃣ 食事内容を選ぶ</div>
+
+        <!-- 主食 -->
+        <div class="food-category">
+          <div class="category-label">📌 主食</div>
+          <div class="food-options">
+            <button class="food-btn" data-category="staples" data-value="">なし</button>
+            <button class="food-btn" data-category="staples" data-value="rice">ごはん</button>
+            <button class="food-btn" data-category="staples" data-value="bread">パン</button>
+            <button class="food-btn" data-category="staples" data-value="noodles">麺</button>
+          </div>
+          <div class="food-selected" id="staples-display" style="display:none;">
+            選択: <strong></strong>
+          </div>
+        </div>
+
+        <!-- たんぱく質 -->
+        <div class="food-category">
+          <div class="category-label">🥩 たんぱく質</div>
+          <div class="food-options">
+            <button class="food-btn" data-category="protein" data-value="">なし</button>
+            <button class="food-btn" data-category="protein" data-value="meat">肉</button>
+            <button class="food-btn" data-category="protein" data-value="fish">魚</button>
+            <button class="food-btn" data-category="protein" data-value="egg">卵</button>
+            <button class="food-btn" data-category="protein" data-value="legume">大豆</button>
+          </div>
+          <div class="food-selected" id="protein-display" style="display:none;">
+            選択: <strong></strong>
+          </div>
+        </div>
+
+        <!-- 野菜 -->
+        <div class="food-category">
+          <div class="category-label">🥬 野菜</div>
+          <div class="food-options">
+            <button class="food-btn" data-category="vegetables" data-value="no">なし</button>
+            <button class="food-btn" data-category="vegetables" data-value="yes">あり</button>
+          </div>
+          <div class="food-selected" id="vegetables-display" style="display:none;">
+            選択: <strong></strong>
+          </div>
+        </div>
+
+        <!-- 果物 -->
+        <div class="food-category">
+          <div class="category-label">🍎 果物</div>
+          <div class="food-options">
+            <button class="food-btn" data-category="fruits" data-value="no">なし</button>
+            <button class="food-btn" data-category="fruits" data-value="yes">あり</button>
+          </div>
+          <div class="food-selected" id="fruits-display" style="display:none;">
+            選択: <strong></strong>
+          </div>
+        </div>
+
+        <!-- ジャンク -->
+        <div class="food-category">
+          <div class="category-label">🍟 ジャンク食</div>
+          <div class="food-options">
+            <button class="food-btn" data-category="junk" data-value="no">なし</button>
+            <button class="food-btn" data-category="junk" data-value="yes">あり</button>
+          </div>
+          <div class="food-selected" id="junk-display" style="display:none;">
+            選択: <strong></strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- ステップ3：確認・記録 -->
+      <div class="nutrition-step">
+        <div class="step-title">3️⃣ 確認して記録</div>
+        <div class="nutrition-summary-box">
+          <div class="summary-row">
+            <span>食事:</span>
+            <strong id="summary-type">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>主食:</span>
+            <strong id="summary-staples">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>たんぱく質:</span>
+            <strong id="summary-protein">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>野菜:</span>
+            <strong id="summary-vegetables">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>果物:</span>
+            <strong id="summary-fruits">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>ジャンク:</span>
+            <strong id="summary-junk">-</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row summary-result">
+            <span>栄養スコア:</span>
+            <strong id="summary-score">0</strong> / 3
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button id="nutrition-record-btn" class="btn-primary">記録する</button>
+          <button id="nutrition-reset-btn" class="btn-secondary">リセット</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ルナAIコメント -->
+    <div class="nutrition-ai-comment">
+      <div class="ai-comment-label">🤖 ルナからのアドバイス</div>
+      <div class="ai-comment-box" id="nutrition-ai-comment">
+        記録を追加するとアドバイスが表示されます
+      </div>
+    </div>
+
+    <!-- 記録済み一覧 -->
+    <div class="nutrition-logs-section">
+      <div class="logs-title">📋 今日の食事記録</div>
+      <div class="nutrition-logs" id="nutrition-logs">
+        <div class="logs-empty">まだ記録がありません</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- AIコーチモーダル（Gemini API直結 RPGチャット） -->
@@ -5650,7 +6868,15 @@ async function sendCoachMessage(){
     if(typeof updateUI==='function') updateUI();
   }catch(err){
     removeTyping();
-    appendBubble('luna',`（呼び出しに失敗しました：${err.message}）\n\n少し時間をおいて、もう一度お試しください。継続する場合は研究事務局までご連絡を。`);
+    console.error('[Coach] ❌ callCoachProxy failed');
+    console.error('[Coach]   Error message:', err.message);
+    console.error('[Coach]   Error name:', err.name);
+    console.error('[Coach]   Full error:', err);
+
+    // エラー詳細をUIに表示
+    const errorMsg = err.message || 'Unknown error';
+    const errorDisplay = `【エラーが発生しました】\n\nメッセージ: ${errorMsg}\n\nTerminal/Console を確認して、エラー内容をお知らせください。`;
+    appendBubble('luna', errorDisplay);
   }finally{
     _coachState.busy=false;
     document.getElementById('coach-send').disabled=false;
@@ -5856,23 +7082,38 @@ document.getElementById('register-btn').addEventListener('click', async ()=>{
 
   try{
     // ニックネームで localStorage に保存（パスワード不要）
-    const userId = `user_${Date.now()}`;
+    // 既存の userId があればそれを使う、なければ新規生成
+    let userId = localStorage.getItem('vitalia_user_id');
+    if(!userId){
+      userId = `user_${Date.now()}`;
+      console.log('[Auth] 新規 userId を生成:', userId);
+    } else {
+      console.log('[Auth] 既存 userId を使用:', userId);
+    }
+
     localStorage.setItem('vitalia_user_id', userId);
     localStorage.setItem('vitalia_user_name', username);
 
-    // 新規ユーザー → onboardingCompleted = false に設定
-    localStorage.setItem(`vitalia_onboarding_completed_${userId}`, 'false');
+    // 新規ユーザー → onboardingCompleted をクリア（存在しない = 未実施）
+    const onboardingKey = `vitalia_onboarding_completed_${userId}`;
+    if(!localStorage.getItem(onboardingKey)){
+      console.log('[Auth] 初回ユーザー：アンケート未実施');
+      // removeItem でクリア（存在しないと判定されるようにする）
+      localStorage.removeItem(onboardingKey);
+    }
 
-    console.log('[Auth] 新規登録完了:', { userId, userName: username, onboardingCompleted: false });
+    console.log('[Auth] ニックネーム登録完了:', { userId, userName: username });
 
     // ログイン画面を閉じる
     document.body.classList.add('app-active');
+    document.getElementById('loading-screen').style.display='none';
     document.getElementById('login-screen').style.display='none';
     document.getElementById('main-screen').style.display='flex';
     document.getElementById('user-display').textContent = username;
     uid = userId;
 
     // 初回アンケート画面を表示
+    console.log('[Auth] 初回アンケートを表示します');
     showInitialSurveyScreen();
 
   }catch(err){
@@ -5894,9 +7135,42 @@ if(resetBtn){
 // ログアウトボタン
 const logoutBtn = document.getElementById('logout-btn');
 if(logoutBtn){
-  logoutBtn.addEventListener('click',()=>{
-    if(uid==='guest'){ location.reload(); return; }
-    signOut(auth);
+  logoutBtn.addEventListener('click', async ()=>{
+    console.log('[Auth] ログアウト開始:', uid);
+
+    if(uid === 'guest'){
+      // ゲストモード：ページをリロード
+      console.log('[Auth] ゲストモード終了');
+      location.reload();
+      return;
+    }
+
+    // Firebase Auth でログインしている場合
+    if(uid && uid.includes('@')){
+      console.log('[Auth] Firebase ログアウト');
+      try{
+        await signOut(auth);
+      }catch(err){
+        console.error('[Auth] ログアウトエラー:', err);
+      }
+      return;
+    }
+
+    // ニックネームログイン（localStorage）の場合
+    if(uid && uid.startsWith('user_')){
+      console.log('[Auth] ニックネームログイン終了');
+      uid = '';
+      localStorage.removeItem('vitalia_user_id');
+      localStorage.removeItem('vitalia_user_name');
+      localStorage.removeItem('vitalia_is_guest');
+      // ログイン画面へ戻す
+      document.body.classList.remove('app-active');
+      document.getElementById('main-screen').style.display='none';
+      document.getElementById('login-screen').style.display='flex';
+      document.getElementById('email').value='';
+      document.getElementById('password').value='';
+      console.log('[Auth] ✓ ログアウト完了');
+    }
   });
 }
 document.getElementById('guest-btn').addEventListener('click',()=>{
@@ -5912,11 +7186,24 @@ document.getElementById('guest-btn').addEventListener('click',()=>{
 
   console.log('[Auth] ゲストモード開始:', { userId: demoUserId, userName: demoUserName });
 
-  document.body.classList.add('app-active');
+  // ログイン画面を隠す & ホーム画面を表示
+  document.getElementById('loading-screen').style.display='none';
   document.getElementById('login-screen').style.display='none';
+  document.body.classList.add('app-active');
   document.getElementById('main-screen').style.display='flex';
   document.getElementById('user-display').textContent='ゲスト（デモ）';
   updateUI();
+
+  // 初回アンケート表示のチェック（ゲストモードでもアンケート可）
+  const onboardingKey = `vitalia_onboarding_completed_${demoUserId}`;
+  const isOnboardingCompleted = localStorage.getItem(onboardingKey);
+
+  if(!isOnboardingCompleted){
+    console.log('[Onboarding] ゲストユーザー：初回アンケートを表示します');
+    setTimeout(() => showInitialSurveyScreen(), 600);
+  } else {
+    console.log('[Onboarding] スキップ（既に完了）');
+  }
 });
 
 // ========== 会話型オンボーディング質問セット ==========
@@ -5974,15 +7261,17 @@ const ONBOARDING_QUESTIONS = [
     ]
   },
   {
-    id: 'mainConcern',
-    question: '今、不安なことはありますか？',
+    id: 'mainConcerns',
+    question: '今、不安なことはありますか？（複数選択OK）',
     options: [
       { label: '💪 体力', value: 'stamina' },
       { label: '🥗 食事', value: 'diet' },
       { label: '⏰ 継続', value: 'continuity' },
       { label: '🎓 学校・仕事', value: 'work' },
       { label: '✨ 特になし', value: 'none' }
-    ]
+    ],
+    isMultiSelect: true,
+    exclusiveOption: 'none'
   },
   {
     id: 'freeNote',
@@ -6368,6 +7657,7 @@ async function completeInitialSurvey(){
 
       // ========== 1. initialSurvey コレクションに詳細回答を保存 ==========
       const mainGoalsArray = _onboardingState.answers.mainGoals || [];
+      const mainConcernsArray = _onboardingState.answers.mainConcerns || [];
       const surveyRef = doc(db, 'users', uid, 'initialSurvey', 'latest');
       await setDoc(surveyRef, {
         userId: uid,
@@ -6382,20 +7672,61 @@ async function completeInitialSurvey(){
         exerciseConfidence: _onboardingState.answers.exerciseConfidence || '',
         foodConfidence: _onboardingState.answers.foodConfidence || '',
         supportPreference: _onboardingState.answers.supportPreference || '',
-        mainConcern: _onboardingState.answers.mainConcern || '',
+        mainConcerns: mainConcernsArray,
+        mainConcern: mainConcernsArray[0] || '',
         freeNote: _onboardingState.answers.freeNote || '',
         version: 1
       });
       console.log('[Survey] ✅ initialSurvey を Firestore に保存:', surveyRef.id);
       console.log('[Survey] mainGoals:', mainGoalsArray);
 
-      // ========== 2. users/{userId}.lunaContext を更新 ==========
+      // ========== 2. users/{userId} に interview と aiMemory を保存 ==========
       const userRef = doc(db, 'users', uid);
+      const userName = localStorage.getItem('vitalia_user_name') || 'ユーザー';
+
+      // interview データ構造（初回アンケート）
+      const interviewData = {
+        hasTrouble: _onboardingState.answers.currentCondition ? true : false,
+        troubleCategories: _onboardingState.answers.currentCondition ? [_onboardingState.answers.currentCondition] : [],
+        troubleText: _onboardingState.answers.freeNote || '',
+        hasSupportPerson: null, // 複数選択時に更新
+        hasAnxiety: false,
+        anxietyText: '',
+        healthBehaviors: [],
+        targetBehavior: mainGoalsArray[0] || '',
+        behaviorStage: null,
+        grow: {
+          goal: mainGoalsArray[0] || '',
+          reality: _onboardingState.answers.currentCondition || '',
+          options: '',
+          will: ''
+        }
+      };
+
+      // aiMemory データ構造（AI学習用・初期化）
+      const aiMemoryData = {
+        preferredName: '',
+        currentGoal: mainGoalsArray[0] || '',
+        currentTrouble: _onboardingState.answers.currentCondition || '',
+        sleepStatus: '',
+        exerciseStatus: '',
+        motivation: '',
+        preferences: [],
+        notes: [],
+        lastUpdated: null
+      };
+
+      // users/{userId} を更新（merge: true で既存の createdAt は保持）
       await setDoc(userRef, {
+        username: userName,
+        nickname: userName,
+        interview: interviewData,
+        aiMemory: aiMemoryData,
         onboardingCompleted: true,
         initialSurveyCompleted: true,
         initialSurveyCompletedAt: serverTimestamp(),
-        // ルナが参照するコンテキスト
+        updatedAt: serverTimestamp(),
+        // 既存の lunaContext も残す（互換性のため）
         lunaContext: {
           currentCondition: _onboardingState.answers.currentCondition || '',
           mainGoals: mainGoalsArray,
@@ -6403,13 +7734,15 @@ async function completeInitialSurvey(){
           exerciseConfidence: _onboardingState.answers.exerciseConfidence || '',
           foodConfidence: _onboardingState.answers.foodConfidence || '',
           supportPreference: _onboardingState.answers.supportPreference || '',
-          mainConcern: _onboardingState.answers.mainConcern || '',
+          mainConcerns: mainConcernsArray,
+          mainConcern: mainConcernsArray[0] || '',
           freeNote: _onboardingState.answers.freeNote || '',
           updatedAt: serverTimestamp()
         }
       }, { merge: true });
-      console.log('[Survey] ✅ lunaContext を users/' + uid + ' に保存');
-      console.log('[Survey] mainGoals in lunaContext:', mainGoalsArray);
+      console.log('[Survey] ✅ users/' + uid + ' に interview と aiMemory を保存');
+      console.log('[Survey] interview:', interviewData);
+      console.log('[Survey] aiMemory:', aiMemoryData);
 
     }catch(e){
       console.error('[Survey] ❌ Firebase 保存失敗:', e?.message||e);
@@ -6453,18 +7786,23 @@ if(urlParams.get('testMode') === 'surveyOnly'){
   });
 }
 
-const _authDelay=localStorage.getItem('vitalia_uid_hint') ? 8000 : 2500;
-const _to=setTimeout(()=>{
+const _authDelay = 2000; // スプラッシュ画面を 2 秒表示
+const _to = setTimeout(()=>{
+  // タイムアウト時は login-screen へ（Firebase Auth が応答しない場合）
+  console.log('[Auth] タイムアウト：ログイン画面を表示');
   document.getElementById('loading-screen').style.display='none';
   document.getElementById('login-screen').style.display='flex';
-},_authDelay);
+}, _authDelay);
 
 onAuthStateChanged(auth, async user=>{
   clearTimeout(_to);
-  document.getElementById('loading-screen').style.display='none';
+  console.log('[Auth] onAuthStateChanged:', user ? `ログイン済み (${user.email})` : 'ログインなし');
+
+  // Firebase Auth でログイン状態にある場合
   if(user){
-    uid=user.uid;
-    localStorage.setItem('vitalia_uid_hint',uid);
+    uid = user.uid;
+    localStorage.setItem('vitalia_uid_hint', uid);
+    console.log('[Auth] UID を localStorage に保存:', uid);
 
     // 削除リクエストの処理（settings からのリダイレクト）
     try{
@@ -6497,11 +7835,24 @@ onAuthStateChanged(auth, async user=>{
       }
     }catch(e){ console.warn('deletion request:', e); }
 
+    // スプラッシュ画面を隠す & ホーム画面を表示
+    document.getElementById('loading-screen').style.display='none';
     document.getElementById('login-screen').style.display='none';
     document.body.classList.add('app-active');
     document.getElementById('main-screen').style.display='flex';
     document.getElementById('user-display').textContent=user.email;
     updateUI();
+
+    // 初回アンケート表示のチェック
+    const onboardingKey = `vitalia_onboarding_completed_${uid}`;
+    const isOnboardingCompleted = localStorage.getItem(onboardingKey);
+
+    if(!isOnboardingCompleted){
+      console.log('[Onboarding] 初回アンケートを表示します');
+      setTimeout(() => showInitialSurveyScreen(), 600);
+    } else {
+      console.log('[Onboarding] スキップ（既に完了）');
+    }
 
     // インフォームド・コンセント（未同意なら最優先で表示）
     if(window.AppSafety && !window.AppSafety.hasConsented(uid)){
@@ -6592,13 +7943,52 @@ onAuthStateChanged(auth, async user=>{
       setTimeout(()=>{ openCoach(); history.replaceState(null,'',location.pathname); }, 1500);
     }
   } else {
-    uid='';
-    localStorage.removeItem('vitalia_uid_hint');
-    document.body.classList.remove('app-active');
-    document.getElementById('main-screen').style.display='none';
-    document.getElementById('login-screen').style.display='flex';
-    document.getElementById('email').value='';
-    document.getElementById('password').value='';
+    // Firebase Auth でログイン状態なし
+    console.log('[Auth] Firebase にログイン状態なし → localStorage をチェック');
+
+    // localStorage からニックネームログイン情報を確認（自動ログイン）
+    const localUserId = localStorage.getItem('vitalia_user_id');
+    const userName = localStorage.getItem('vitalia_user_name');
+
+    if(localUserId && userName){
+      console.log('[Auth] ✓ localStorage から自動ログイン:', localUserId);
+      uid = localUserId;
+
+      // スプラッシュ画面を隠す & ホーム画面を表示
+      document.getElementById('loading-screen').style.display='none';
+      document.getElementById('login-screen').style.display='none';
+      document.body.classList.add('app-active');
+      document.getElementById('main-screen').style.display='flex';
+      document.getElementById('user-display').textContent = userName;
+      updateUI();
+
+      // 初回アンケート表示のチェック
+      const onboardingKey = `vitalia_onboarding_completed_${localUserId}`;
+      const isOnboardingCompleted = localStorage.getItem(onboardingKey);
+
+      if(!isOnboardingCompleted){
+        console.log('[Onboarding] 初回アンケートを表示します');
+        setTimeout(() => showInitialSurveyScreen(), 600);
+      } else {
+        console.log('[Onboarding] スキップ（既に完了）');
+        // ホーム画面へ自動遷移
+        setTimeout(() => {
+          const homeTab = document.getElementById('home-tab');
+          if(homeTab) homeTab.click();
+        }, 400);
+      }
+    } else {
+      // ログイン情報なし → ログイン画面を表示
+      console.log('[Auth] ❌ ログイン情報なし → ログイン画面を表示');
+      uid='';
+      localStorage.removeItem('vitalia_uid_hint');
+      document.body.classList.remove('app-active');
+      document.getElementById('loading-screen').style.display='none';
+      document.getElementById('main-screen').style.display='none';
+      document.getElementById('login-screen').style.display='flex';
+      document.getElementById('email').value='';
+      document.getElementById('password').value='';
+    }
   }
 });
 
@@ -7902,7 +9292,7 @@ function renderAffinity(){
       quotes:['「…静かに、聞きましょう」','「あなたの気持ちを大切に」','「言葉にしてくれて、嬉しい」','「あなたの内なる星、見えます」','「絆が深まりました」','「あなたは私の一番の理解者」','「銀の月のように」','「永遠のパートナー」'],
       backstory: '私もかつて、声を失っていました。誰にも気持ちを言えない時間が長くて…。月の女神に祈り続けて、ようやく言葉が戻ったのです。あなたが言葉にしてくれること、私には何より嬉しい。',
     },
-    {key:'pixe', name:'ピクセ', img:'./image/pixe-sabun.png', objPos:'center 16%',
+    {key:'pixe', name:'ピクセ', img:'./image/runa-sabun%20(6).png', objPos:'center 16%',
       stats:calcLv(totalRecords,15),
       quotes:['「ぴく…?」','「あ、転生者さん♪」','「ぴくぴく〜！記録しよう！」','「相棒だね♡」','「私の冒険の主役！」','「最高のパートナー！」','「ヴィタリアの英雄！」','「ぴく…大好き！」'],
       backstory: 'ぴくっ…実はね、私は前の転生者さんを、最後まで応援できなかったの…。だから今度こそ、あなたの「全部の記録」を見届けたいんだ。一緒に、12週間ね♪',
@@ -9452,6 +10842,1106 @@ window.addEventListener('load', ()=>{
     }catch(e){ console.error(e); }
   };
 })();
+
+// ===== 共通ナビゲーション管理（一元化・スマホアプリ化） =====
+(function(){
+  const BottomNavigation = {
+    // ページマッピング
+    pages: {
+      'main': 'main-screen',
+      'training': 'sh-training',
+      'nutrition': 'sh-nutrition',
+      'adventure': 'sh-adventure',
+      'progress': 'sh-progress'
+    },
+
+    currentPage: 'main',
+    storageKey: 'vitalia_current_page',
+
+    init() {
+      console.log('[Nav] Initializing BottomNavigation...');
+
+      // タブボタンにリスナーを設定
+      const tabs = document.querySelectorAll('.bottom-nav-btn');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          e.preventDefault();
+          const page = tab.dataset.page;
+          if(page) this.navigate(page);
+        });
+      });
+
+      // 保存されたページ、またはデフォルトで 'main' を復元
+      const savedPage = localStorage.getItem(this.storageKey);
+      const initialPage = (savedPage && this.pages[savedPage]) ? savedPage : 'main';
+
+      console.log('[Nav] Initial page:', initialPage);
+
+      // 初期ページを表示
+      this.navigate(initialPage, true);
+
+      // popstate イベント（ブラウザ戻る・進む対応）
+      window.addEventListener('popstate', (e) => {
+        if(e.state && e.state.page) {
+          this.navigate(e.state.page, true);
+        }
+      });
+
+      console.log('[Nav] ✓ Initialization complete');
+    },
+
+    navigate(pageId, skipPush = false) {
+      // ページIDの検証
+      if(!this.pages[pageId]) {
+        console.warn('[Nav] Invalid page ID:', pageId);
+        return;
+      }
+
+      // 同じページへの遷移は無視
+      if(this.currentPage === pageId) {
+        console.log('[Nav] Already on page:', pageId);
+        return;
+      }
+
+      this.currentPage = pageId;
+
+      // すべてのページを非表示
+      Object.values(this.pages).forEach(pageElementId => {
+        const el = document.getElementById(pageElementId);
+        if(el) {
+          el.style.display = 'none';
+          el.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      // 対象ページを表示
+      const targetElement = document.getElementById(this.pages[pageId]);
+      if(targetElement) {
+        targetElement.style.display = 'flex';
+        targetElement.setAttribute('aria-hidden', 'false');
+
+        // ページ最上部へスクロール
+        const wrapper = document.getElementById('pages-wrapper');
+        if(wrapper) {
+          wrapper.scrollTop = 0;
+        }
+
+        console.log('[Nav] ✓ Navigated to:', pageId);
+
+        // ページに応じた初期化処理
+        this.onPageShow(pageId);
+      }
+
+      // タブの active 状態を更新
+      this.updateActiveTab(pageId);
+
+      // localStorage に保存
+      localStorage.setItem(this.storageKey, pageId);
+
+      // ブラウザ履歴に追加（popstate 対応）
+      if(!skipPush) {
+        window.history.pushState({ page: pageId }, '', window.location.href);
+      }
+    },
+
+    onPageShow(pageId) {
+      // ページごとの初期化処理
+      switch(pageId) {
+        case 'training':
+          if(window.TrainingManager) {
+            window.TrainingManager.loadTodayLogs();
+          }
+          break;
+        case 'nutrition':
+          if(window.NutritionManager) {
+            window.NutritionManager.loadTodayLogs();
+          }
+          break;
+        case 'main':
+          if(window.CharacterMeetingRoom) {
+            window.CharacterMeetingRoom.updateMeetingRoom();
+          }
+          break;
+      }
+    },
+
+    updateActiveTab(pageId) {
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.page === pageId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+      });
+    }
+  };
+
+  // DOM 読み込み完了後に初期化
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      BottomNavigation.init();
+    });
+  } else {
+    BottomNavigation.init();
+  }
+
+  // グローバルに公開（外部から呼び出し可能）
+  window.navigateTo = (page) => BottomNavigation.navigate(page);
+  window.BottomNavigation = BottomNavigation;
+
+  console.log('[Nav] BottomNavigation ready');
+})();
 </script>
+
+<script>
+// ===== キャラクター対話統合 =====
+(function(){
+  const CharacterDialogue = {
+    // カイトのセリフバリエーション
+    kaitoMessages: {
+      start: '修練に来たか。今日はどんな運動をした？',
+      selection: 'いいな。その種目か。強度を選んでくれ',
+      timeInput: '○分か。では記録しよう',
+      recorded: 'よくやった！○ポイント獲得だ',
+      empty: '今日の運動はまだですね。一緒に頑張ろう'
+    },
+
+    // セラのセリフバリエーション
+    seraMessages: {
+      start: '今日は何を召し上がりました？栄養バランスを確認しましょう',
+      selection: 'それは素晴らしい選択ですね。他のカテゴリもどうぞ',
+      recorded: 'スコア○/3ですね。いい食事です',
+      balance: 'バランスの取れた食事を心がけましょう',
+      empty: 'まだ食事記録がありませんね。今日を記録してみてください'
+    },
+
+    updateKaitoMessage(training) {
+      const today = new Date().toISOString().split('T')[0];
+      const logs = training?.logs || [];
+      const todayLogs = logs.filter(l => l.date === today);
+
+      let message = this.kaitoMessages.empty;
+      if(todayLogs.length === 0) {
+        message = this.kaitoMessages.start;
+      } else {
+        const totalPoints = todayLogs.reduce((sum, l) => sum + (l.points || 0), 0);
+        message = this.kaitoMessages.recorded.replace('○', totalPoints);
+      }
+
+      const el = document.getElementById('kaito-message');
+      if(el) el.textContent = message;
+    },
+
+    updateSeraMessage(nutrition) {
+      const today = new Date().toISOString().split('T')[0];
+      const meals = nutrition?.meals || [];
+      const todayMeals = meals.filter(m => m.date === today);
+
+      let message = this.seraMessages.empty;
+      if(todayMeals.length > 0) {
+        const totalScore = todayMeals.reduce((sum, m) => sum + (m.score || 0), 0);
+        message = this.seraMessages.recorded.replace('○', totalScore);
+      } else {
+        message = this.seraMessages.start;
+      }
+
+      const el = document.getElementById('sera-message');
+      if(el) el.textContent = message;
+    }
+  };
+
+  window.CharacterDialogue = CharacterDialogue;
+})();
+</script>
+
+<script>
+// ===== 運動（トレーニング）タブ ロジック =====
+(function(){
+  const TrainingManager = {
+    state: {
+      category: null,
+      mets: null,
+      time: null,
+      userId: null
+    },
+
+    // 初期化
+    init() {
+      this.userId = firebase.auth().currentUser?.uid;
+      this.setupEventListeners();
+      this.loadTodayLogs();
+    },
+
+    // イベントリスナー設定
+    setupEventListeners() {
+      // カテゴリ選択
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => this.selectCategory(e));
+      });
+
+      // METs選択
+      document.querySelectorAll('.mets-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => this.selectMets(e));
+      });
+
+      // 時間選択
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => this.selectTime(e));
+      });
+
+      // カスタム時間
+      document.getElementById('custom-time-btn').addEventListener('click', () => {
+        const val = parseInt(document.getElementById('custom-time').value);
+        if(val && val > 0 && val <= 180) {
+          this.selectTime({target: {dataset: {time: val}}});
+        } else {
+          alert('1〜180分を入力してください');
+        }
+      });
+
+      // 記録ボタン
+      document.getElementById('training-record-btn').addEventListener('click', () => this.recordTraining());
+
+      // リセットボタン
+      document.getElementById('training-reset-btn').addEventListener('click', () => this.resetForm());
+    },
+
+    selectCategory(e) {
+      const btn = e.target.closest('.cat-btn');
+      if(!btn) return;
+
+      // 選択状態を更新
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      this.state.category = btn.dataset.category;
+
+      // 表示を更新
+      const label = btn.textContent.trim();
+      document.getElementById('category-display').textContent = label;
+      document.getElementById('selected-category').style.display = 'block';
+      document.getElementById('summary-category').textContent = label;
+
+      this.updatePreview();
+    },
+
+    selectMets(e) {
+      const btn = e.target.closest('.mets-btn');
+      if(!btn) return;
+
+      document.querySelectorAll('.mets-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      this.state.mets = parseInt(btn.dataset.mets);
+
+      document.getElementById('mets-display').textContent = this.state.mets;
+      document.getElementById('selected-mets').style.display = 'block';
+      document.getElementById('summary-mets').textContent = this.state.mets + ' METs';
+
+      this.updatePreview();
+    },
+
+    selectTime(e) {
+      const btn = e.target.closest('.time-btn') || e.target;
+      const time = parseInt(btn.dataset?.time || e.target.dataset.time);
+      if(!time) return;
+
+      document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+      if(btn.classList) btn.classList.add('active');
+
+      this.state.time = time;
+      document.getElementById('custom-time').value = '';
+      document.getElementById('time-display').textContent = time;
+      document.getElementById('selected-time').style.display = 'block';
+      document.getElementById('summary-time').textContent = time + '分';
+
+      this.updatePreview();
+    },
+
+    updatePreview() {
+      if(this.state.mets && this.state.time) {
+        const points = this.state.mets * this.state.time;
+        document.getElementById('summary-points').textContent = points;
+      }
+    },
+
+    async recordTraining() {
+      if(!this.state.category || !this.state.mets || !this.state.time) {
+        alert('すべての項目を選択してください');
+        return;
+      }
+
+      const points = this.state.mets * this.state.time;
+      const now = new Date();
+      const logId = 'train_' + now.getTime();
+
+      const trainingLog = {
+        id: logId,
+        category: this.state.category,
+        mets: this.state.mets,
+        minutes: this.state.time,
+        points: points,
+        timestamp: now.getTime(),
+        date: now.toISOString().split('T')[0],
+        time: now.toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'})
+      };
+
+      try {
+        if(!this.userId) {
+          console.error('User not logged in');
+          alert('ログインしてください');
+          return;
+        }
+
+        const db = firebase.firestore();
+        const userRef = db.collection('users').doc(this.userId);
+
+        // トレーニングデータを取得
+        const userDoc = await userRef.get();
+        let training = userDoc.data()?.training || {
+          todayPoints: 0,
+          weeklyGoal: 1500,
+          weeklyTotal: 0,
+          logs: []
+        };
+
+        // 今日のログのみをフィルタ
+        const today = trainingLog.date;
+        const todayLogs = (training.logs || []).filter(l => l.date === today);
+        const otherLogs = (training.logs || []).filter(l => l.date !== today);
+
+        // 今日のポイントを再計算
+        const todayPoints = todayLogs.reduce((sum, log) => sum + (log.points || 0), 0);
+
+        // 新規ログを追加
+        training.logs = [...otherLogs, ...todayLogs, trainingLog];
+        training.todayPoints = todayPoints + points;
+        training.weeklyTotal = (training.weeklyTotal || 0) + points;
+
+        // Firestore に保存
+        await userRef.update({ training });
+
+        console.log('[Training] ✅ 記録完了:', trainingLog);
+
+        // UI更新
+        this.loadTodayLogs();
+        this.resetForm();
+        this.updateSummary();
+
+        // カイトのメッセージ更新
+        const db = firebase.firestore();
+        const updatedDoc = await db.collection('users').doc(this.userId).get();
+        if(updatedDoc.exists && window.CharacterDialogue) {
+          window.CharacterDialogue.updateKaitoMessage(updatedDoc.data().training);
+          // キャラ会議室も更新
+          if(window.CharacterMeetingRoom) {
+            window.CharacterMeetingRoom.updateKaitoReport(updatedDoc.data().training);
+          }
+        }
+
+        alert('運動を記録しました！' + points + ' ポイント獲得 🎉');
+      } catch(err) {
+        console.error('[Training] エラー:', err);
+        alert('保存に失敗しました：' + err.message);
+      }
+    },
+
+    async loadTodayLogs() {
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        const training = userDoc.data()?.training || { logs: [] };
+        const today = new Date().toISOString().split('T')[0];
+
+        const todayLogs = (training.logs || []).filter(l => l.date === today);
+
+        const logsContainer = document.getElementById('training-logs');
+        if(todayLogs.length === 0) {
+          logsContainer.innerHTML = '<div class="logs-empty">まだ記録がありません</div>';
+          return;
+        }
+
+        logsContainer.innerHTML = todayLogs.map((log, idx) => {
+          const categoryLabel = {
+            walking: 'ウォーキング',
+            running: 'ランニング',
+            strength: '筋トレ',
+            stretch: 'ストレッチ',
+            other: 'その他'
+          }[log.category] || log.category;
+
+          return `
+            <div class="training-log-item">
+              <div class="log-info">
+                <div class="log-title">${categoryLabel} ${log.mets} METs</div>
+                <div class="log-detail">${log.minutes}分 | ${log.time}</div>
+              </div>
+              <div class="log-points">${log.points} 点</div>
+              <button class="log-delete" onclick="TrainingManager.deleteLog('${log.date}', ${idx})">×</button>
+            </div>
+          `;
+        }).join('');
+
+        this.updateSummary();
+      } catch(err) {
+        console.error('[Training] ログ読み込みエラー:', err);
+      }
+    },
+
+    async deleteLog(date, idx) {
+      if(!confirm('この記録を削除しますか？')) return;
+
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userRef = db.collection('users').doc(this.userId);
+        const userDoc = await userRef.get();
+        let training = userDoc.data()?.training || { logs: [] };
+
+        // 日付でフィルタして該当ログのみ削除
+        const dateLogIndices = [];
+        training.logs.forEach((log, idx) => {
+          if(log.date === date) dateLogIndices.push(idx);
+        });
+
+        if(dateLogIndices[idx]) {
+          training.logs.splice(dateLogIndices[idx], 1);
+          await userRef.update({ training });
+          this.loadTodayLogs();
+        }
+      } catch(err) {
+        console.error('[Training] 削除エラー:', err);
+        alert('削除に失敗しました');
+      }
+    },
+
+    resetForm() {
+      this.state = { category: null, mets: null, time: null };
+      document.querySelectorAll('.cat-btn,.mets-btn,.time-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.selected-info').forEach(el => el.style.display = 'none');
+      document.getElementById('custom-time').value = '';
+      document.getElementById('summary-category').textContent = '-';
+      document.getElementById('summary-mets').textContent = '-';
+      document.getElementById('summary-time').textContent = '-';
+      document.getElementById('summary-points').textContent = '0';
+    },
+
+    async updateSummary() {
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        const training = userDoc.data()?.training || { todayPoints: 0 };
+        const today = new Date().toISOString().split('T')[0];
+
+        const todayLogs = (training.logs || []).filter(l => l.date === today);
+        const todayPoints = todayLogs.reduce((sum, log) => sum + (log.points || 0), 0);
+        const goal = training.weeklyGoal || 1500;
+        const weeklyTotal = training.weeklyTotal || 0;
+        const percent = Math.min(100, Math.round((weeklyTotal / goal) * 100));
+
+        document.getElementById('training-today-points').textContent = todayPoints;
+        document.getElementById('training-bar-fill').style.width = percent + '%';
+        document.getElementById('training-percent').textContent = percent + '%';
+      } catch(err) {
+        console.error('[Training] サマリー更新エラー:', err);
+      }
+    }
+  };
+
+  // DOMready で初期化
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      TrainingManager.init();
+      window.TrainingManager = TrainingManager; // グローバルに公開
+    });
+  } else {
+    TrainingManager.init();
+    window.TrainingManager = TrainingManager;
+  }
+})();
+</script>
+
+<script>
+// ===== 栄養（栄養管理）タブ ロジック =====
+(function(){
+  const NutritionManager = {
+    state: {
+      type: null,
+      staples: null,
+      protein: null,
+      vegetables: null,
+      fruits: null,
+      junk: null,
+      userId: null
+    },
+
+    // METs対応表
+    mealLabels: {
+      breakfast: '朝食',
+      lunch: '昼食',
+      dinner: '夕食',
+      snack: '間食'
+    },
+
+    foodLabels: {
+      staples: { rice: 'ごはん', bread: 'パン', noodles: '麺', '': 'なし' },
+      protein: { meat: '肉', fish: '魚', egg: '卵', legume: '大豆', '': 'なし' },
+      vegetables: { yes: 'あり', no: 'なし' },
+      fruits: { yes: 'あり', no: 'なし' },
+      junk: { yes: 'あり', no: 'なし' }
+    },
+
+    aiComments: [
+      'たんぱく質がしっかり取れていますね',
+      '野菜をバランスよく取れています',
+      'ジャンク食が少ないですね、いい調子です',
+      'たんぱく質を意識してみましょう',
+      '野菜をもっと意識してみましょう',
+      'ジャンク食が多めです。量を控えてみましょう'
+    ],
+
+    // 初期化
+    init() {
+      this.userId = firebase.auth().currentUser?.uid;
+      this.setupEventListeners();
+      this.loadTodayLogs();
+    },
+
+    // イベントリスナー設定
+    setupEventListeners() {
+      // 食事タイプ選択
+      document.querySelectorAll('.meal-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => this.selectMealType(e));
+      });
+
+      // 食事内容選択
+      document.querySelectorAll('.food-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => this.selectFood(e));
+      });
+
+      // 記録ボタン
+      document.getElementById('nutrition-record-btn').addEventListener('click', () => this.recordNutrition());
+
+      // リセットボタン
+      document.getElementById('nutrition-reset-btn').addEventListener('click', () => this.resetForm());
+    },
+
+    selectMealType(e) {
+      const btn = e.target.closest('.meal-btn');
+      if(!btn) return;
+
+      document.querySelectorAll('.meal-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      this.state.type = btn.dataset.type;
+
+      const label = this.mealLabels[this.state.type] || this.state.type;
+      document.getElementById('type-display').textContent = label;
+      document.getElementById('selected-type').style.display = 'block';
+      document.getElementById('summary-type').textContent = label;
+
+      this.updatePreview();
+    },
+
+    selectFood(e) {
+      const btn = e.target.closest('.food-btn');
+      if(!btn) return;
+
+      const category = btn.dataset.category;
+      const value = btn.dataset.value;
+
+      // 同じカテゴリの他ボタンを非アクティブ化
+      document.querySelectorAll(`[data-category="${category}"]`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      this.state[category] = value;
+
+      const label = this.foodLabels[category][value] || value;
+      const display = document.getElementById(category + '-display');
+      if(display) {
+        display.querySelector('strong').textContent = label;
+        display.style.display = 'block';
+      }
+
+      // サマリー更新
+      document.getElementById('summary-' + category).textContent = label;
+
+      this.updatePreview();
+    },
+
+    calculateScore() {
+      let score = 0;
+      if(this.state.protein && this.state.protein !== '') score += 1;
+      if(this.state.vegetables === 'yes') score += 1;
+      if(this.state.junk === 'no') score += 1;
+      return score;
+    },
+
+    updatePreview() {
+      const score = this.calculateScore();
+      document.getElementById('summary-score').textContent = score;
+    },
+
+    async recordNutrition() {
+      if(!this.state.type) {
+        alert('食事タイプを選択してください');
+        return;
+      }
+
+      const score = this.calculateScore();
+      const now = new Date();
+      const logId = 'meal_' + now.getTime();
+
+      const mealLog = {
+        id: logId,
+        type: this.state.type,
+        staples: this.state.staples || '',
+        protein: this.state.protein || '',
+        vegetables: this.state.vegetables || '',
+        fruits: this.state.fruits || '',
+        junk: this.state.junk || '',
+        score: score,
+        timestamp: now.getTime(),
+        date: now.toISOString().split('T')[0],
+        time: now.toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'})
+      };
+
+      try {
+        if(!this.userId) {
+          console.error('User not logged in');
+          alert('ログインしてください');
+          return;
+        }
+
+        const db = firebase.firestore();
+        const userRef = db.collection('users').doc(this.userId);
+
+        // 栄養データを取得
+        const userDoc = await userRef.get();
+        let nutrition = userDoc.data()?.nutrition || {
+          dailyScore: 0,
+          weeklyAverage: 0,
+          meals: []
+        };
+
+        // 今日のログのみをフィルタ
+        const today = mealLog.date;
+        const todayLogs = (nutrition.meals || []).filter(m => m.date === today);
+        const otherLogs = (nutrition.meals || []).filter(m => m.date !== today);
+
+        // 今日のスコアを再計算
+        const todayScore = todayLogs.reduce((sum, log) => sum + (log.score || 0), 0);
+
+        // 新規ログを追加
+        nutrition.meals = [...otherLogs, ...todayLogs, mealLog];
+        nutrition.dailyScore = todayScore + score;
+
+        // Firestore に保存
+        await userRef.update({ nutrition });
+
+        console.log('[Nutrition] ✅ 記録完了:', mealLog);
+
+        // UI更新
+        this.loadTodayLogs();
+        this.resetForm();
+        this.updateSummary();
+
+        // セラのメッセージ更新
+        const db = firebase.firestore();
+        const updatedDoc = await db.collection('users').doc(this.userId).get();
+        if(updatedDoc.exists && window.CharacterDialogue) {
+          window.CharacterDialogue.updateSeraMessage(updatedDoc.data().nutrition);
+          // キャラ会議室も更新
+          if(window.CharacterMeetingRoom) {
+            window.CharacterMeetingRoom.updateSeraReport(updatedDoc.data().nutrition);
+          }
+        }
+
+        alert('栄養を記録しました！スコア ' + score + ' / 3 🎉');
+      } catch(err) {
+        console.error('[Nutrition] エラー:', err);
+        alert('保存に失敗しました：' + err.message);
+      }
+    },
+
+    async loadTodayLogs() {
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        const nutrition = userDoc.data()?.nutrition || { meals: [] };
+        const today = new Date().toISOString().split('T')[0];
+
+        const todayLogs = (nutrition.meals || []).filter(m => m.date === today);
+
+        const logsContainer = document.getElementById('nutrition-logs');
+        if(todayLogs.length === 0) {
+          logsContainer.innerHTML = '<div class="logs-empty">まだ記録がありません</div>';
+          this.updateAiComment([]);
+          return;
+        }
+
+        logsContainer.innerHTML = todayLogs.map((log, idx) => {
+          const typeLabel = this.mealLabels[log.type] || log.type;
+          const staples = this.foodLabels.staples[log.staples] || '-';
+          const protein = this.foodLabels.protein[log.protein] || '-';
+          const vegetables = this.foodLabels.vegetables[log.vegetables] || '-';
+          const junk = this.foodLabels.junk[log.junk] || '-';
+
+          const detail = `${staples} / ${protein} / 野菜${vegetables} / ジャンク${junk}`;
+
+          return `
+            <div class="nutrition-log-item">
+              <div class="nut-log-info">
+                <div class="nut-log-title">${typeLabel}</div>
+                <div class="nut-log-detail">${detail} | ${log.time}</div>
+              </div>
+              <div class="nut-log-score">${log.score}/3</div>
+              <button class="nut-log-delete" onclick="NutritionManager.deleteLog('${log.date}', ${idx})">×</button>
+            </div>
+          `;
+        }).join('');
+
+        this.updateAiComment(todayLogs);
+        this.updateSummary();
+      } catch(err) {
+        console.error('[Nutrition] ログ読み込みエラー:', err);
+      }
+    },
+
+    updateAiComment(todayLogs) {
+      if(todayLogs.length === 0) {
+        document.getElementById('nutrition-ai-comment').textContent =
+          '記録を追加するとアドバイスが表示されます';
+        return;
+      }
+
+      // スコア分析
+      const avgScore = todayLogs.reduce((sum, m) => sum + (m.score || 0), 0) / todayLogs.length;
+      const proteinCount = todayLogs.filter(m => m.protein && m.protein !== '').length;
+      const vegCount = todayLogs.filter(m => m.vegetables === 'yes').length;
+      const junkCount = todayLogs.filter(m => m.junk === 'yes').length;
+
+      let comment = '';
+      if(proteinCount >= todayLogs.length * 0.6) {
+        comment += 'たんぱく質がしっかり取れていますね。';
+      } else {
+        comment += 'たんぱく質を意識してみましょう。';
+      }
+
+      if(vegCount >= todayLogs.length * 0.6) {
+        comment += '野菜もバランスよく取れています。';
+      } else {
+        comment += '野菜をもっと意識してみましょう。';
+      }
+
+      if(junkCount === 0) {
+        comment += 'ジャンク食もなし、いい調子です！';
+      } else if(junkCount > todayLogs.length * 0.5) {
+        comment += 'ジャンク食が多めです。量を控えてみましょう。';
+      }
+
+      document.getElementById('nutrition-ai-comment').textContent = comment;
+    },
+
+    async deleteLog(date, idx) {
+      if(!confirm('この記録を削除しますか？')) return;
+
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userRef = db.collection('users').doc(this.userId);
+        const userDoc = await userRef.get();
+        let nutrition = userDoc.data()?.nutrition || { meals: [] };
+
+        // 日付でフィルタして該当ログのみ削除
+        const dateLogIndices = [];
+        nutrition.meals.forEach((log, idx) => {
+          if(log.date === date) dateLogIndices.push(idx);
+        });
+
+        if(dateLogIndices[idx]) {
+          nutrition.meals.splice(dateLogIndices[idx], 1);
+          await userRef.update({ nutrition });
+          this.loadTodayLogs();
+        }
+      } catch(err) {
+        console.error('[Nutrition] 削除エラー:', err);
+        alert('削除に失敗しました');
+      }
+    },
+
+    resetForm() {
+      this.state = {
+        type: null,
+        staples: null,
+        protein: null,
+        vegetables: null,
+        fruits: null,
+        junk: null
+      };
+      document.querySelectorAll('.meal-btn,.food-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.selected-info,.food-selected').forEach(el => el.style.display = 'none');
+      document.getElementById('summary-type').textContent = '-';
+      document.getElementById('summary-staples').textContent = '-';
+      document.getElementById('summary-protein').textContent = '-';
+      document.getElementById('summary-vegetables').textContent = '-';
+      document.getElementById('summary-fruits').textContent = '-';
+      document.getElementById('summary-junk').textContent = '-';
+      document.getElementById('summary-score').textContent = '0';
+    },
+
+    async updateSummary() {
+      try {
+        if(!this.userId) return;
+
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        const nutrition = userDoc.data()?.nutrition || { dailyScore: 0 };
+        const today = new Date().toISOString().split('T')[0];
+
+        const todayLogs = (nutrition.meals || []).filter(m => m.date === today);
+        const todayScore = todayLogs.reduce((sum, log) => sum + (log.score || 0), 0);
+        const maxScore = todayLogs.length * 3; // 1食最大3点
+        const percent = maxScore > 0 ? Math.round((todayScore / maxScore) * 100) : 0;
+
+        let balanceLabel = 'データなし';
+        if(percent >= 80) balanceLabel = 'すごくいい！🎉';
+        else if(percent >= 60) balanceLabel = 'いい感じ👍';
+        else if(percent >= 40) balanceLabel = 'まあまあ😊';
+        else if(percent > 0) balanceLabel = '改善中💪';
+
+        document.getElementById('nutrition-today-score').textContent = todayScore;
+        document.getElementById('nutrition-bar-fill').style.width = percent + '%';
+        document.getElementById('nutrition-balance').textContent = balanceLabel;
+      } catch(err) {
+        console.error('[Nutrition] サマリー更新エラー:', err);
+      }
+    }
+  };
+
+  // DOMready で初期化
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      NutritionManager.init();
+      window.NutritionManager = NutritionManager; // グローバルに公開
+    });
+  } else {
+    NutritionManager.init();
+    window.NutritionManager = NutritionManager;
+  }
+})();
+</script>
+
+<script>
+// ===== キャラクターベースUI：キャラ会議室マネージャー =====
+(function(){
+  const CharacterMeetingRoom = {
+    userId: null,
+
+    init() {
+      this.userId = firebase.auth().currentUser?.uid;
+      if(this.userId) {
+        this.updateMeetingRoom();
+        // 定期更新（5秒ごと）
+        setInterval(() => this.updateMeetingRoom(), 5000);
+      }
+    },
+
+    async updateMeetingRoom() {
+      if(!this.userId) return;
+
+      try {
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        if(!userDoc.exists) return;
+
+        const userData = userDoc.data();
+        this.updateKaitoReport(userData.training);
+        this.updateSeraReport(userData.nutrition);
+        this.updatePixeReport(userData);
+        this.updateLunaGreeting(userData);
+      } catch(err) {
+        console.error('[CharacterMeetingRoom] 更新エラー:', err);
+      }
+    },
+
+    updateLunaGreeting(userData) {
+      // ルナのあいさつを時間帯に応じて変更
+      const hour = new Date().getHours();
+      let greeting = 'おはよう！今日も一緒に頑張ろう';
+      if(hour >= 12 && hour < 18) {
+        greeting = 'こんにちは！午後も頑張りましょう';
+      } else if(hour >= 18) {
+        greeting = 'こんばんは！今日の締めくくりです';
+      }
+      document.getElementById('luna-greeting-text').textContent = greeting;
+    },
+
+    updateKaitoReport(training) {
+      const today = new Date().toISOString().split('T')[0];
+      const logs = training?.logs || [];
+      const todayLogs = logs.filter(l => l.date === today);
+      const todayMinutes = todayLogs.reduce((sum, l) => sum + (l.minutes || 0), 0);
+      const goal = 150;
+      const percent = Math.min(100, Math.round((todayMinutes / goal) * 100));
+
+      // ステータスメッセージ
+      let status = '「今日の運動はまだですね」';
+      if(todayMinutes > 0 && todayMinutes < 30) {
+        status = '「いいペースですね」';
+      } else if(todayMinutes >= 30 && todayMinutes < 100) {
+        status = '「良い調子です！」';
+      } else if(todayMinutes >= 100) {
+        status = '「素晴らしい！よくやった」';
+      }
+
+      document.getElementById('kaito-status').textContent = status;
+      document.getElementById('kaito-today').textContent = todayMinutes + '分';
+      document.getElementById('kaito-progress').textContent = percent + '%';
+
+      // ミッション状態
+      const missionEl = document.getElementById('mission-training');
+      if(todayMinutes > 0) {
+        missionEl.style.opacity = '0.6';
+        missionEl.innerHTML = `
+          <span class="mission-icon">✓</span>
+          <span>カイトと一緒に運動を記録する</span>
+        `;
+      }
+    },
+
+    updateSeraReport(nutrition) {
+      const today = new Date().toISOString().split('T')[0];
+      const meals = nutrition?.meals || [];
+      const todayMeals = meals.filter(m => m.date === today);
+      const todayScore = todayMeals.reduce((sum, m) => sum + (m.score || 0), 0);
+      const maxScore = todayMeals.length * 3;
+
+      // ステータスメッセージ
+      let status = '「栄養バランスを確認しましょう」';
+      if(todayMeals.length === 0) {
+        status = '「まだ食事記録がありませんね」';
+      } else if(todayScore >= maxScore * 0.8) {
+        status = '「栄養バランス、素晴らしいです」';
+      } else if(todayScore >= maxScore * 0.5) {
+        status = '「まあまあいい感じですね」';
+      } else {
+        status = '「栄養を意識してみましょう」';
+      }
+
+      let balanceLabel = 'データなし';
+      if(todayMeals.length > 0) {
+        const percent = Math.round((todayScore / maxScore) * 100);
+        if(percent >= 80) balanceLabel = 'すごくいい！🎉';
+        else if(percent >= 60) balanceLabel = 'いい感じ👍';
+        else if(percent >= 40) balanceLabel = 'まあまあ😊';
+        else balanceLabel = '改善中💪';
+      }
+
+      document.getElementById('sera-status').textContent = status;
+      document.getElementById('sera-today').textContent = todayScore + '/' + maxScore;
+      document.getElementById('sera-balance').textContent = balanceLabel;
+
+      // ミッション状態
+      const missionEl = document.getElementById('mission-nutrition');
+      if(todayMeals.length > 0) {
+        missionEl.style.opacity = '0.6';
+        missionEl.innerHTML = `
+          <span class="mission-icon">✓</span>
+          <span>セラに食事内容を報告する</span>
+        `;
+      }
+    },
+
+    updatePixeReport(userData) {
+      const streak = userData.lunaContext?.userStats?.weekStreak || 0;
+      const badges = userData.lunaContext?.achievements?.length || 0;
+
+      // ステータスメッセージ
+      let status = '「習慣を育てましょう」';
+      if(streak >= 12) {
+        status = '「素晴らしい習慣ですね！」';
+      } else if(streak >= 8) {
+        status = '「いい調子で続いてますね」';
+      } else if(streak >= 4) {
+        status = '「習慣が育ってきました」';
+      } else if(streak > 0) {
+        status = '「継続が力なり」';
+      }
+
+      document.getElementById('pixe-status').textContent = status;
+      document.getElementById('pixe-streak').textContent = streak + '週間';
+      document.getElementById('pixe-badges').textContent = badges + '個';
+
+      // ミッション状態
+      const missionEl = document.getElementById('mission-habit');
+      if(streak > 0) {
+        missionEl.style.opacity = '0.6';
+        missionEl.innerHTML = `
+          <span class="mission-icon">✓</span>
+          <span>ピクセで習慣を育てる</span>
+        `;
+      }
+    }
+  };
+
+  // DOMready で初期化
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      CharacterMeetingRoom.init();
+      window.CharacterMeetingRoom = CharacterMeetingRoom;
+    });
+  } else {
+    CharacterMeetingRoom.init();
+    window.CharacterMeetingRoom = CharacterMeetingRoom;
+  }
+})();
+</script>
+
+<!-- 共通ナビゲーションバー（全ページ共通・固定） -->
+<nav id="bottom-navbar">
+  <button class="bottom-nav-btn active" data-page="main" title="ホーム">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>
+    </svg>
+    <span>Home</span>
+  </button>
+
+  <button class="bottom-nav-btn" data-page="training" title="運動">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M13 6.92v3.6h7.4V6.92M20 13h3v7h-3M1 20.98h22M4 14.92v6.06M10 8.92q1-4 5-4t5 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Training</span>
+  </button>
+
+  <button class="bottom-nav-btn" data-page="nutrition" title="栄養">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" fill="currentColor"/>
+    </svg>
+    <span>Nutrition</span>
+  </button>
+
+  <button class="bottom-nav-btn" data-page="adventure" title="冒険">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M12 2L4 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-8-5z" fill="currentColor" opacity="0.3"/>
+      <path d="M10 17l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" fill="currentColor"/>
+    </svg>
+    <span>Adventure</span>
+  </button>
+
+  <button class="bottom-nav-btn" data-page="progress" title="進捗">
+    <svg viewBox="0 0 24 24" width="24" height="24">
+      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" fill="currentColor"/>
+    </svg>
+    <span>Progress</span>
+  </button>
+</nav>
+
+  </div><!-- /pages-wrapper -->
+</div><!-- /app-container -->
+
 </body>
 </html>
