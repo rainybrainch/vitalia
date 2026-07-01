@@ -2428,6 +2428,307 @@ html, body {
   color:#e74c3c;
 }
 
+/* ===== 冒険（ストーリー進行）タブ ===== */
+#sh-adventure{
+  width:100%;flex-direction:column;overflow-y:auto;
+}
+
+.adventure-container{
+  padding:16px;
+}
+
+.pixe-guide{
+  background:linear-gradient(135deg,#f39c12,#e67e22);
+  color:white;border-radius:12px;padding:16px;
+  margin-bottom:20px;box-shadow:0 4px 12px rgba(243,156,18,0.3);
+}
+
+.guide-header{
+  display:flex;gap:12px;align-items:flex-start;
+}
+
+.pixe-avatar{
+  width:50px;height:50px;border-radius:8px;
+  object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.guide-name{
+  font-weight:700;margin-bottom:4px;
+}
+
+.guide-message{
+  font-size:0.95rem;line-height:1.5;
+}
+
+.chapters-section{
+  padding:0;
+}
+
+.chapters-title{
+  font-size:0.95rem;font-weight:700;
+  margin-bottom:12px;color:var(--fg1);
+}
+
+.chapter-card{
+  background:var(--bg2);border-radius:10px;
+  padding:16px;margin-bottom:16px;border-left:4px solid var(--gold2);
+}
+
+.chapter-card.locked{
+  opacity:0.6;
+  border-left-color:var(--muted);
+}
+
+.chapter-header{
+  display:flex;gap:8px;align-items:center;
+  margin-bottom:12px;font-weight:700;
+}
+
+.chapter-num{
+  background:var(--gold2);color:white;
+  padding:4px 8px;border-radius:4px;font-size:0.8rem;
+}
+
+.chapter-name{
+  flex:1;color:var(--fg1);
+}
+
+.chapter-level{
+  font-size:0.75rem;color:var(--muted);
+}
+
+.chapter-progress{
+  margin-bottom:16px;
+}
+
+.progress-bar{
+  height:8px;background:var(--bg3);border-radius:4px;
+  overflow:hidden;margin-bottom:4px;
+}
+
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,#f39c12,#e67e22);
+  transition:width 0.3s;
+}
+
+.progress-text{
+  font-size:0.75rem;color:var(--muted);
+}
+
+.locked-message{
+  text-align:center;color:var(--muted);
+  padding:20px;font-size:0.9rem;
+}
+
+.bosses-list{
+  display:flex;flex-direction:column;gap:12px;
+}
+
+.boss-card{
+  background:var(--bg3);border-radius:8px;padding:12px;
+  border-left:3px solid var(--gold2);
+}
+
+.boss-header{
+  display:flex;gap:8px;align-items:center;margin-bottom:8px;
+}
+
+.boss-icon{
+  font-size:1.2rem;
+}
+
+.boss-name{
+  font-weight:700;color:var(--fg1);flex:1;
+}
+
+.boss-status{
+  font-size:0.75rem;color:var(--gold2);font-weight:600;
+}
+
+.boss-objective{
+  font-size:0.85rem;color:var(--fg2);margin-bottom:8px;
+  padding:8px;background:rgba(0,0,0,0.1);border-radius:4px;
+}
+
+.obj-label{
+  font-weight:600;color:var(--muted);
+}
+
+.boss-reward{
+  font-size:0.8rem;color:var(--muted);margin-bottom:8px;
+  display:flex;gap:8px;
+}
+
+.boss-reward strong{
+  color:var(--gold2);
+}
+
+.boss-progress{
+  height:6px;background:var(--bg1);border-radius:3px;
+  overflow:hidden;margin-bottom:8px;
+}
+
+.challenge-btn{
+  width:100%;padding:8px;background:var(--gold2);
+  color:white;border:none;border-radius:6px;
+  font-weight:600;font-size:0.85rem;cursor:pointer;
+  font-family:inherit;transition:all 0.2s;
+}
+
+.challenge-btn:hover{
+  background:var(--gold);transform:translateY(-1px);
+}
+
+/* ===== 進捗（レベル・習慣）タブ ===== */
+#sh-progress{
+  width:100%;flex-direction:column;overflow-y:auto;
+}
+
+.progress-container{
+  padding:16px;
+}
+
+.status-section{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;border-radius:12px;padding:20px;
+  margin-bottom:20px;box-shadow:0 4px 12px rgba(102,126,234,0.3);
+}
+
+.level-display{
+  display:flex;gap:16px;align-items:center;
+}
+
+.level-circle{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+
+.level-num{
+  font-size:2rem;font-weight:700;
+}
+
+.level-label{
+  font-size:0.7rem;opacity:0.8;
+}
+
+.level-info{
+  flex:1;
+}
+
+.level-name{
+  font-size:1.1rem;font-weight:700;margin-bottom:8px;
+}
+
+.habit-streak-section{
+  margin-bottom:20px;
+}
+
+.streak-title{
+  font-size:0.95rem;font-weight:700;
+  margin-bottom:12px;color:var(--fg1);
+}
+
+.streak-card{
+  background:var(--bg2);border-radius:10px;padding:16px;
+  border-left:4px solid #e74c3c;
+}
+
+.streak-display{
+  text-align:center;margin-bottom:16px;
+}
+
+.streak-num{
+  font-size:2.5rem;font-weight:700;color:#e74c3c;
+}
+
+.streak-label{
+  font-size:0.85rem;color:var(--muted);
+}
+
+.streak-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+
+.stat-item{
+  background:var(--bg3);border-radius:6px;padding:8px;
+  text-align:center;
+}
+
+.stat-label{
+  font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;
+}
+
+.stat-value{
+  font-size:1.2rem;font-weight:700;color:var(--gold2);
+}
+
+.achievements-section{
+  margin-bottom:20px;
+}
+
+.achievements-title{
+  font-size:0.95rem;font-weight:700;
+  margin-bottom:12px;color:var(--fg1);
+}
+
+.achievements-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));
+  gap:10px;
+}
+
+.achievement-card{
+  background:var(--bg2);border-radius:8px;padding:12px;
+  text-align:center;border:2px solid var(--bg3);
+  transition:all 0.2s;
+}
+
+.achievement-card.locked{
+  opacity:0.5;
+}
+
+.achievement-icon{
+  font-size:2rem;margin-bottom:4px;
+}
+
+.achievement-name{
+  font-weight:700;font-size:0.85rem;
+  color:var(--fg1);margin-bottom:4px;
+}
+
+.achievement-desc{
+  font-size:0.7rem;color:var(--muted);
+}
+
+.weekly-report-section{
+  margin-bottom:20px;
+}
+
+.report-title{
+  font-size:0.95rem;font-weight:700;
+  margin-bottom:12px;color:var(--fg1);
+}
+
+.report-card{
+  background:var(--bg2);border-radius:10px;padding:16px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+
+.report-stat{
+  background:var(--bg3);border-radius:6px;padding:12px;
+  text-align:center;
+}
+
+.report-label{
+  font-size:0.75rem;color:var(--muted);display:block;margin-bottom:4px;
+}
+
+.report-value{
+  font-size:1.3rem;font-weight:700;color:var(--gold2);
+}
+
 /* ===== キャラクターベースUI：キャラ会議室 ===== */
 .character-meeting-room{
   padding:0;
@@ -5933,6 +6234,221 @@ body:not(.app-active) .jump-fab{ display: none !important; }
       <div class="logs-title">📋 今日の食事記録</div>
       <div class="nutrition-logs" id="nutrition-logs">
         <div class="logs-empty">まだ記録がありません</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 冒険（ストーリー進行）タブ ===== -->
+<div id="sh-adventure" class="page-content" style="display:none;">
+  <div class="adventure-container">
+    <!-- ピクセのガイド -->
+    <div class="pixe-guide">
+      <div class="guide-header">
+        <img src="./image/pikuse-sabun%20(1).png" alt="ピクセ" class="pixe-avatar">
+        <div>
+          <div class="guide-name">✨ ピクセからのお知らせ</div>
+          <div class="guide-message" id="pixe-adventure-message">習慣の冒険へようこそ！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- チャプター一覧 -->
+    <div class="chapters-section">
+      <div class="chapters-title">📖 冒険の章</div>
+
+      <!-- Chapter 1 -->
+      <div class="chapter-card" id="chapter-1">
+        <div class="chapter-header">
+          <span class="chapter-num">Chapter 1</span>
+          <span class="chapter-name">運動の修行</span>
+          <span class="chapter-level">推奨 Lv1～3</span>
+        </div>
+        <div class="chapter-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="ch1-progress" style="width:0%"></div>
+          </div>
+          <div class="progress-text"><span id="ch1-complete">0</span>/3 ボス倒済み</div>
+        </div>
+
+        <!-- ボス一覧 -->
+        <div class="bosses-list" id="chapter-1-bosses">
+          <!-- ボス1 -->
+          <div class="boss-card" data-boss="sloth">
+            <div class="boss-header">
+              <span class="boss-icon">🟡</span>
+              <span class="boss-name">スロウス（怠惰）</span>
+              <span class="boss-status" id="sloth-status">未達成</span>
+            </div>
+            <div class="boss-objective">
+              <span class="obj-label">目標:</span>
+              <span class="obj-desc">運動時間 150分以上</span>
+            </div>
+            <div class="boss-reward">
+              <span>報酬:</span>
+              <strong>XP +500</strong>
+              <strong>バッジ: 修行者</strong>
+            </div>
+            <div class="boss-progress" id="sloth-bar">
+              <div class="bar-fill" style="width:0%"></div>
+            </div>
+            <button class="challenge-btn" onclick="AdventureManager.checkBoss('sloth')">
+              進捗を確認
+            </button>
+          </div>
+
+          <!-- ボス2 -->
+          <div class="boss-card" data-boss="gluttony">
+            <div class="boss-header">
+              <span class="boss-icon">🟠</span>
+              <span class="boss-name">グラト（暴食）</span>
+              <span class="boss-status" id="gluttony-status">未達成</span>
+            </div>
+            <div class="boss-objective">
+              <span class="obj-label">目標:</span>
+              <span class="obj-desc">栄養スコア 18/27 以上</span>
+            </div>
+            <div class="boss-reward">
+              <span>報酬:</span>
+              <strong>XP +500</strong>
+              <strong>バッジ: 栄養士</strong>
+            </div>
+            <div class="boss-progress" id="gluttony-bar">
+              <div class="bar-fill" style="width:0%"></div>
+            </div>
+            <button class="challenge-btn" onclick="AdventureManager.checkBoss('gluttony')">
+              進捗を確認
+            </button>
+          </div>
+
+          <!-- ボス3 -->
+          <div class="boss-card" data-boss="wrath">
+            <div class="boss-header">
+              <span class="boss-icon">🔴</span>
+              <span class="boss-name">イラ（憤怒）</span>
+              <span class="boss-status" id="wrath-status">未達成</span>
+            </div>
+            <div class="boss-objective">
+              <span class="obj-label">目標:</span>
+              <span class="obj-desc">3週間連続で記録</span>
+            </div>
+            <div class="boss-reward">
+              <span>報酬:</span>
+              <strong>XP +500</strong>
+              <strong>バッジ: 継続者</strong>
+            </div>
+            <div class="boss-progress" id="wrath-bar">
+              <div class="bar-fill" style="width:0%"></div>
+            </div>
+            <button class="challenge-btn" onclick="AdventureManager.checkBoss('wrath')">
+              進捗を確認
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 2（ロック状態） -->
+      <div class="chapter-card locked">
+        <div class="chapter-header">
+          <span class="chapter-num">Chapter 2</span>
+          <span class="chapter-name">習慣の覚醒</span>
+          <span class="chapter-level">推奨 Lv4～</span>
+        </div>
+        <div class="locked-message">
+          🔒 Chapter 1 完成後に解放されます
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 進捗（レベル・習慣）タブ ===== -->
+<div id="sh-progress" class="page-content" style="display:none;">
+  <div class="progress-container">
+    <!-- 総合ステータス -->
+    <div class="status-section">
+      <div class="level-display">
+        <div class="level-circle">
+          <div class="level-num" id="player-level">1</div>
+          <div class="level-label">LEVEL</div>
+        </div>
+        <div class="level-info">
+          <div class="level-name" id="level-title">転生者</div>
+          <div class="level-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="level-bar-fill" style="width:0%"></div>
+            </div>
+            <div class="progress-text">
+              <span id="level-current">0</span> / <span id="level-next">500</span> XP
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 習慣ストリーク -->
+    <div class="habit-streak-section">
+      <div class="streak-title">🔥 習慣ストリーク</div>
+      <div class="streak-card">
+        <div class="streak-display">
+          <div class="streak-num" id="streak-weeks">0</div>
+          <div class="streak-label">週間連続</div>
+        </div>
+        <div class="streak-stats">
+          <div class="stat-item">
+            <span class="stat-label">ベストスコア</span>
+            <span class="stat-value" id="best-score">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">週間スコア</span>
+            <span class="stat-value" id="weekly-score">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- アチーブメント -->
+    <div class="achievements-section">
+      <div class="achievements-title">🏆 アチーブメント</div>
+      <div class="achievements-grid" id="achievements-grid">
+        <div class="achievement-card locked">
+          <div class="achievement-icon">🟢</div>
+          <div class="achievement-name">初心者</div>
+          <div class="achievement-desc">レベル1到達</div>
+        </div>
+        <div class="achievement-card locked">
+          <div class="achievement-icon">🟡</div>
+          <div class="achievement-name">習慣化</div>
+          <div class="achievement-desc">4週連続</div>
+        </div>
+        <div class="achievement-card locked">
+          <div class="achievement-icon">🔴</div>
+          <div class="achievement-name">マスター</div>
+          <div class="achievement-desc">12週連続</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 週間レポート -->
+    <div class="weekly-report-section">
+      <div class="report-title">📊 今週のレポート</div>
+      <div class="report-card">
+        <div class="report-stat">
+          <span class="report-label">運動時間</span>
+          <span class="report-value" id="report-exercise">0分</span>
+        </div>
+        <div class="report-stat">
+          <span class="report-label">栄養スコア</span>
+          <span class="report-value" id="report-nutrition">0/21</span>
+        </div>
+        <div class="report-stat">
+          <span class="report-label">習慣スコア</span>
+          <span class="report-value" id="report-habit">0点</span>
+        </div>
+        <div class="report-stat">
+          <span class="report-label">週間合計</span>
+          <span class="report-value" id="report-total">0点</span>
+        </div>
       </div>
     </div>
   </div>
@@ -10988,6 +11504,201 @@ window.addEventListener('load', ()=>{
   window.BottomNavigation = BottomNavigation;
 
   console.log('[Nav] BottomNavigation ready');
+})();
+</script>
+
+<script>
+// ===== 冒険・ストーリー進行管理 =====
+(function(){
+  const AdventureManager = {
+    userId: null,
+    bosses: {
+      sloth: { name: 'スロウス', goal: 'exercise_minutes', target: 150, reward: 500 },
+      gluttony: { name: 'グラト', goal: 'nutrition_score', target: 18, reward: 500 },
+      wrath: { name: 'イラ', goal: 'week_streak', target: 3, reward: 500 }
+    },
+
+    init() {
+      this.userId = firebase.auth().currentUser?.uid;
+      if(this.userId) {
+        this.updateAdventure();
+        setInterval(() => this.updateAdventure(), 5000);
+      }
+    },
+
+    async updateAdventure() {
+      if(!this.userId) return;
+
+      try {
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        if(!userDoc.exists) return;
+
+        const data = userDoc.data();
+        this.checkBosses(data);
+        this.updatePixeMessage();
+      } catch(err) {
+        console.error('[Adventure] エラー:', err);
+      }
+    },
+
+    checkBosses(data) {
+      // スロウス：運動時間 150分
+      const training = data.training || {};
+      const today = new Date().toISOString().split('T')[0];
+      const todayLogs = (training.logs || []).filter(l => l.date === today);
+      const exerciseMinutes = todayLogs.reduce((sum, l) => sum + (l.minutes || 0), 0);
+      const slothPercent = Math.min(100, Math.round((exerciseMinutes / 150) * 100));
+
+      document.getElementById('sloth-bar').style.width = slothPercent + '%';
+      document.getElementById('sloth-status').textContent =
+        exerciseMinutes >= 150 ? '✓ 達成' : `${exerciseMinutes}/150分`;
+
+      // グラト：栄養スコア 18/27
+      const nutrition = data.nutrition || {};
+      const todayMeals = (nutrition.meals || []).filter(m => m.date === today);
+      const nutritionScore = todayMeals.reduce((sum, m) => sum + (m.score || 0), 0);
+      const gluttonyPercent = Math.min(100, Math.round((nutritionScore / 18) * 100));
+
+      document.getElementById('gluttony-bar').style.width = gluttonyPercent + '%';
+      document.getElementById('gluttony-status').textContent =
+        nutritionScore >= 18 ? '✓ 達成' : `${nutritionScore}/18点`;
+
+      // イラ：3週連続
+      const streak = data.lunaContext?.userStats?.weekStreak || 0;
+      const wrathPercent = Math.min(100, Math.round((streak / 3) * 100));
+
+      document.getElementById('wrath-bar').style.width = wrathPercent + '%';
+      document.getElementById('wrath-status').textContent =
+        streak >= 3 ? '✓ 達成' : `${streak}/3週`;
+
+      // チャプター1進捗
+      const completed = [exerciseMinutes >= 150, nutritionScore >= 18, streak >= 3].filter(Boolean).length;
+      document.getElementById('ch1-complete').textContent = completed;
+      document.getElementById('ch1-progress').style.width = Math.round((completed / 3) * 100) + '%';
+    },
+
+    updatePixeMessage() {
+      const messages = [
+        'よくやってますね！',
+        '習慣を育ててます！',
+        '応援してます！',
+        '少しずつ前に進んでる！'
+      ];
+      const random = Math.floor(Math.random() * messages.length);
+      document.getElementById('pixe-adventure-message').textContent = messages[random];
+    },
+
+    checkBoss(bossId) {
+      alert('ボス「' + this.bosses[bossId].name + '」への進捗確認：\n今の頑張りを見守ってます！');
+    }
+  };
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      AdventureManager.init();
+      window.AdventureManager = AdventureManager;
+    });
+  } else {
+    AdventureManager.init();
+    window.AdventureManager = AdventureManager;
+  }
+})();
+</script>
+
+<script>
+// ===== 進捗（レベル・習慣）管理 =====
+(function(){
+  const ProgressManager = {
+    userId: null,
+
+    init() {
+      this.userId = firebase.auth().currentUser?.uid;
+      if(this.userId) {
+        this.updateProgress();
+        setInterval(() => this.updateProgress(), 5000);
+      }
+    },
+
+    async updateProgress() {
+      if(!this.userId) return;
+
+      try {
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(this.userId).get();
+        if(!userDoc.exists) return;
+
+        const data = userDoc.data();
+        this.displayLevel(data);
+        this.displayStreak(data);
+        this.displayWeeklyReport(data);
+      } catch(err) {
+        console.error('[Progress] エラー:', err);
+      }
+    },
+
+    displayLevel(data) {
+      const xpNow = data.lunaContext?.userStats?.totalXP || 0;
+      const level = Math.floor(xpNow / 500) + 1;
+      const xpNext = level * 500;
+      const percent = Math.round(((xpNow % 500) / 500) * 100);
+
+      const levelNames = ['転生者', '習慣化', '安定期', '最適化'];
+      const name = levelNames[Math.min(level - 1, levelNames.length - 1)];
+
+      document.getElementById('player-level').textContent = level;
+      document.getElementById('level-title').textContent = name;
+      document.getElementById('level-current').textContent = (xpNow % 500);
+      document.getElementById('level-next').textContent = '500';
+      document.getElementById('level-bar-fill').style.width = percent + '%';
+    },
+
+    displayStreak(data) {
+      const streak = data.lunaContext?.userStats?.weekStreak || 0;
+      const bestScore = data.lunaContext?.userStats?.bestWeeklyScore || 0;
+      const weeklyScore = data.habit?.weeklyScore || 0;
+
+      document.getElementById('streak-weeks').textContent = streak;
+      document.getElementById('best-score').textContent = bestScore + '点';
+      document.getElementById('weekly-score').textContent = weeklyScore + '点';
+    },
+
+    displayWeeklyReport(data) {
+      const today = new Date().toISOString().split('T')[0];
+
+      // 運動時間
+      const training = data.training || {};
+      const trainingLogs = (training.logs || []).filter(l => l.date === today);
+      const exerciseMinutes = trainingLogs.reduce((sum, l) => sum + (l.minutes || 0), 0);
+
+      // 栄養スコア
+      const nutrition = data.nutrition || {};
+      const nutritionLogs = (nutrition.meals || []).filter(m => m.date === today);
+      const nutritionScore = nutritionLogs.reduce((sum, m) => sum + (m.score || 0), 0);
+      const maxNutrition = nutritionLogs.length * 3;
+
+      // 習慣スコア
+      const habitScore = (data.habit?.score || 0);
+
+      // 合計
+      const total = (exerciseMinutes * 0.1) + nutritionScore * 10 + habitScore;
+
+      document.getElementById('report-exercise').textContent = exerciseMinutes + '分';
+      document.getElementById('report-nutrition').textContent = nutritionScore + '/' + maxNutrition;
+      document.getElementById('report-habit').textContent = habitScore + '点';
+      document.getElementById('report-total').textContent = Math.round(total) + '点';
+    }
+  };
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      ProgressManager.init();
+      window.ProgressManager = ProgressManager;
+    });
+  } else {
+    ProgressManager.init();
+    window.ProgressManager = ProgressManager;
+  }
 })();
 </script>
 
