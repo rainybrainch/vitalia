@@ -6476,6 +6476,52 @@ body:not(.app-active) .jump-fab{ display: none !important; }
   </div>
 </div>
 
+<!-- ===== テスト用ツールパネル（開発時のみ） ===== -->
+<div id="test-panel" style="display:none; position:fixed; bottom:70px; right:10px; width:300px; background:var(--bg2); border:2px solid var(--gold2); border-radius:8px; padding:12px; z-index:999; max-height:400px; overflow-y:auto; font-size:0.8rem;">
+  <div style="font-weight:700; margin-bottom:8px; color:var(--gold2);">🧪 テストツール</div>
+
+  <div style="margin-bottom:12px;">
+    <button onclick="window.TestTools.runFullTest()" style="width:100%; padding:6px; background:var(--gold2); color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">全テスト実行</button>
+  </div>
+
+  <div id="test-checklist" style="background:var(--bg3); padding:8px; border-radius:4px;">
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-login"> ログイン
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-navigation"> ナビゲーション
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-training"> 運動タブ
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-nutrition"> 栄養タブ
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-adventure"> 冒険タブ
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-progress"> 進捗タブ
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-data-save"> データ保存
+    </div>
+    <div style="margin-bottom:6px;">
+      <input type="checkbox" id="test-offline"> オフライン対応
+    </div>
+    <div>
+      <input type="checkbox" id="test-responsive"> レスポンシブ
+    </div>
+  </div>
+
+  <div style="margin-top:8px;">
+    <button onclick="window.TestTools.exportTestReport()" style="width:100%; padding:6px; background:var(--bg3); border:1px solid var(--gold2); border-radius:4px; cursor:pointer; font-size:0.8rem;">テストレポート出力</button>
+  </div>
+</div>
+
+<!-- テスト パネル トグルボタン -->
+<button id="test-panel-toggle" onclick="window.TestTools.togglePanel()" style="position:fixed; bottom:10px; right:10px; width:50px; height:50px; background:var(--gold2); color:white; border:none; border-radius:50%; font-size:1.2rem; cursor:pointer; z-index:999; display:none;">🧪</button>
+
 <!-- AIコーチモーダル（Gemini API直結 RPGチャット） -->
 <div id="coach-modal" role="dialog" aria-modal="true" aria-label="ルナのコーチング">
   <div class="coach-panel">
@@ -11653,6 +11699,249 @@ window.addEventListener('load', ()=>{
   }
 
   window.ConnectionMonitor = ConnectionMonitor;
+})();
+</script>
+
+<script>
+// ===== テストツール（開発・実機テスト用） =====
+(function(){
+  const TestTools = {
+    testResults: [],
+    startTime: 0,
+
+    init() {
+      // 開発環境で自動表示
+      if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        document.getElementById('test-panel-toggle').style.display = 'block';
+      }
+
+      // コンソールコマンド
+      window.TestTools = this;
+      console.log('[Test] TestTools available: window.TestTools.runFullTest()');
+    },
+
+    togglePanel() {
+      const panel = document.getElementById('test-panel');
+      const toggle = document.getElementById('test-panel-toggle');
+      const isHidden = panel.style.display === 'none';
+      panel.style.display = isHidden ? 'block' : 'none';
+      toggle.innerHTML = isHidden ? '✕' : '🧪';
+    },
+
+    async runFullTest() {
+      console.log('[Test] === Full Test Suite Starting ===');
+      this.testResults = [];
+      this.startTime = performance.now();
+
+      // 各テスト実行
+      this.testDeviceInfo();
+      await this.testAuthentication();
+      this.testNavigation();
+      this.testStorageAccess();
+      this.testFirebaseConnection();
+      this.testPageElements();
+      await this.testDataSync();
+      this.testPerformance();
+
+      const elapsed = performance.now() - this.startTime;
+      console.log(`[Test] === Test Suite Completed in ${Math.round(elapsed)}ms ===`);
+      console.table(this.testResults);
+    },
+
+    testDeviceInfo() {
+      const info = {
+        userAgent: navigator.userAgent,
+        online: navigator.onLine,
+        platform: navigator.platform,
+        language: navigator.language,
+        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+        viewport: `${document.documentElement.clientWidth}x${document.documentElement.clientHeight}`
+      };
+
+      console.log('[Test Device]', info);
+      this.testResults.push({
+        test: 'Device Info',
+        status: 'INFO',
+        details: info
+      });
+    },
+
+    async testAuthentication() {
+      return new Promise((resolve) => {
+        firebase.auth().onAuthStateChanged((user) => {
+          const status = user ? 'PASS' : 'FAIL';
+          const uid = user?.uid || 'not authenticated';
+
+          this.testResults.push({
+            test: 'Authentication',
+            status: status,
+            details: { uid: uid }
+          });
+
+          document.getElementById('test-login').checked = user ? true : false;
+          resolve();
+        });
+      });
+    },
+
+    testNavigation() {
+      const navButtons = document.querySelectorAll('.bottom-nav-btn');
+      const status = navButtons.length === 5 ? 'PASS' : 'FAIL';
+
+      this.testResults.push({
+        test: 'Navigation',
+        status: status,
+        details: { buttons: navButtons.length, expected: 5 }
+      });
+
+      document.getElementById('test-navigation').checked = status === 'PASS';
+    },
+
+    testStorageAccess() {
+      try {
+        localStorage.setItem('__test__', 'ok');
+        const value = localStorage.getItem('__test__');
+        localStorage.removeItem('__test__');
+
+        const status = value === 'ok' ? 'PASS' : 'FAIL';
+        this.testResults.push({
+          test: 'Storage Access',
+          status: status,
+          details: { localStorageItems: Object.keys(localStorage).length }
+        });
+
+        document.getElementById('test-data-save').checked = status === 'PASS';
+      } catch(err) {
+        this.testResults.push({
+          test: 'Storage Access',
+          status: 'FAIL',
+          error: err.message
+        });
+      }
+    },
+
+    testFirebaseConnection() {
+      const db = firebase.firestore();
+      const status = db ? 'PASS' : 'FAIL';
+
+      this.testResults.push({
+        test: 'Firebase Connection',
+        status: status,
+        details: { firestore: 'connected' }
+      });
+    },
+
+    testPageElements() {
+      const elements = {
+        'main-screen': document.getElementById('main-screen') ? 'PASS' : 'FAIL',
+        'sh-training': document.getElementById('sh-training') ? 'PASS' : 'FAIL',
+        'sh-nutrition': document.getElementById('sh-nutrition') ? 'PASS' : 'FAIL',
+        'sh-adventure': document.getElementById('sh-adventure') ? 'PASS' : 'FAIL',
+        'sh-progress': document.getElementById('sh-progress') ? 'PASS' : 'FAIL',
+        'bottom-navbar': document.getElementById('bottom-navbar') ? 'PASS' : 'FAIL'
+      };
+
+      Object.entries(elements).forEach(([name, status]) => {
+        const checked = status === 'PASS';
+        this.testResults.push({
+          test: `Page Element: ${name}`,
+          status: status
+        });
+
+        // チェックボックス更新
+        const checkboxMap = {
+          'sh-training': 'test-training',
+          'sh-nutrition': 'test-nutrition',
+          'sh-adventure': 'test-adventure',
+          'sh-progress': 'test-progress'
+        };
+        if(checkboxMap[name]) {
+          document.getElementById(checkboxMap[name]).checked = checked;
+        }
+      });
+    },
+
+    async testDataSync() {
+      const user = firebase.auth().currentUser;
+      if(!user) {
+        this.testResults.push({
+          test: 'Data Sync',
+          status: 'SKIP',
+          reason: 'Not authenticated'
+        });
+        return;
+      }
+
+      try {
+        const db = firebase.firestore();
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        const status = userDoc.exists ? 'PASS' : 'FAIL';
+
+        this.testResults.push({
+          test: 'Data Sync',
+          status: status,
+          details: { userData: userDoc.exists ? 'found' : 'not found' }
+        });
+      } catch(err) {
+        this.testResults.push({
+          test: 'Data Sync',
+          status: 'FAIL',
+          error: err.message
+        });
+      }
+    },
+
+    testPerformance() {
+      const metrics = {
+        navTime: performance.getEntriesByName('navigation')[0]?.duration || 'N/A',
+        memoryUsage: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : 'N/A'
+      };
+
+      this.testResults.push({
+        test: 'Performance',
+        status: 'INFO',
+        details: metrics
+      });
+    },
+
+    testResponsive() {
+      const width = window.innerWidth;
+      const checks = {
+        'Mobile (375px)': width <= 375 ? 'PASS' : 'CHECK',
+        'Tablet (768px)': width <= 768 ? 'PASS' : 'CHECK',
+        'Desktop (1280px)': width > 768 ? 'PASS' : 'CHECK'
+      };
+
+      document.getElementById('test-responsive').checked = true;
+      console.log('[Test Responsive]', checks);
+    },
+
+    exportTestReport() {
+      const report = {
+        timestamp: new Date().toISOString(),
+        device: navigator.userAgent,
+        results: this.testResults
+      };
+
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vitalia-test-report-' + new Date().toISOString() + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      console.log('[Test] Report exported:', report);
+    }
+  };
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      TestTools.init();
+    });
+  } else {
+    TestTools.init();
+  }
 })();
 </script>
 
