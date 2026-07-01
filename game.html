@@ -11530,6 +11530,133 @@ window.addEventListener('load', ()=>{
 </script>
 
 <script>
+// ===== エラーハンドリング・デバッグシステム =====
+(function(){
+  const ErrorHandler = {
+    logs: [],
+    maxLogs: 100,
+
+    init() {
+      // グローバルエラーハンドラ
+      window.addEventListener('error', (e) => {
+        this.logError('uncaughtError', {
+          message: e.message,
+          filename: e.filename,
+          lineno: e.lineno,
+          colno: e.colno,
+          stack: e.error?.stack
+        });
+      });
+
+      // unhandledRejection
+      window.addEventListener('unhandledrejection', (e) => {
+        this.logError('unhandledRejection', {
+          reason: e.reason
+        });
+      });
+
+      // デバッグツール公開
+      window.VitaliaDebug = {
+        showLogs: () => this.displayLogs(),
+        clearLogs: () => { this.logs = []; console.log('Logs cleared'); },
+        exportLogs: () => this.exportLogs(),
+        getStatus: () => this.getSystemStatus()
+      };
+
+      console.log('[Debug] Vitalia Debug Tools available: window.VitaliaDebug');
+    },
+
+    logError(type, data) {
+      this.logs.push({
+        timestamp: new Date().toISOString(),
+        type: type,
+        data: data
+      });
+
+      if(this.logs.length > this.maxLogs) {
+        this.logs.shift();
+      }
+
+      console.error('[ERROR]', type, data);
+    },
+
+    displayLogs() {
+      console.clear();
+      console.log('=== Vitalia Debug Logs ===');
+      this.logs.forEach(log => {
+        const time = new Date(log.timestamp).toLocaleTimeString();
+        console.log(`[${time}] ${log.type}:`, log.data || '');
+      });
+    },
+
+    exportLogs() {
+      const csv = this.logs.map(log => {
+        return `"${log.timestamp}","${log.type}","${JSON.stringify(log.data || '')}"`
+      }).join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vitalia-debug-' + new Date().toISOString() + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    getSystemStatus() {
+      return {
+        online: navigator.onLine,
+        userAgent: navigator.userAgent.substring(0, 80),
+        storageItems: Object.keys(localStorage).length,
+        timestamp: new Date().toISOString()
+      };
+    }
+  };
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      ErrorHandler.init();
+    });
+  } else {
+    ErrorHandler.init();
+  }
+
+  window.ErrorHandler = ErrorHandler;
+})();
+</script>
+
+<script>
+// ===== オフライン対応・接続状態監視 =====
+(function(){
+  const ConnectionMonitor = {
+    isOnline: navigator.onLine,
+
+    init() {
+      window.addEventListener('online', () => {
+        this.isOnline = true;
+        console.log('[Connection] ✓ Online');
+      });
+
+      window.addEventListener('offline', () => {
+        this.isOnline = false;
+        console.log('[Connection] ✗ Offline');
+      });
+    }
+  };
+
+  if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      ConnectionMonitor.init();
+    });
+  } else {
+    ConnectionMonitor.init();
+  }
+
+  window.ConnectionMonitor = ConnectionMonitor;
+})();
+</script>
+
+<script>
 // ===== 冒険・ストーリー進行管理 =====
 (function(){
   const AdventureManager = {
