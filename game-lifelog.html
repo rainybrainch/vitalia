@@ -1117,8 +1117,6 @@
         const db = getFirestore(app);
 
         // ✅ Critical 2: db をグローバル化（外部スクリプトからアクセス可能）
-        window.auth = auth;
-        window.db = db;
         window.vitaliaDb = db;
 
         // ✅ Critical 3: Firebase Firestore 関数をグローバル化（外部スクリプトからアクセス可能）
