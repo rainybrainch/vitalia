@@ -1,0 +1,22 @@
+{
+  "testRunId": "ui-test-1784030860517",
+  "timestamp": "2026-07-14T12:07:40.517Z",
+  "results": {
+    "userB_clean_state": "PASS"
+  },
+  "consoleErrors": [
+    {
+      "type": "error",
+      "text": "The script has an unsupported MIME type ('text/html').",
+      "location": {
+        "url": "",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "networkErrors": [],
+  "networkRequests": []
+}

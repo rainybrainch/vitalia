@@ -1,0 +1,613 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/production-ui-test.spec.js"
+    ],
+    "configFile": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\playwright.config.js",
+    "rootDir": "C:/Users/fukuf/OneDrive/デスクトップ/WebPages/新小児がん/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/fukuf/OneDrive/デスクトップ/WebPages/新小児がん/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/fukuf/OneDrive/デスクトップ/WebPages/新小児がん/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.js"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "test-results/junit.xml"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "production-ui-test.spec.js",
+      "file": "production-ui-test.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Test 1: ゲスト認証 UI - ページロード",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5138,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "\n🟢 Test 1-1: ページロード\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "✓ Title: ヴィタリア転生録 ― ゲームホーム\n"
+                    },
+                    {
+                      "text": "📸 1-1-landing\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:06:46.006Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-adce8a81d9543fa9d263",
+          "file": "production-ui-test.spec.js",
+          "line": 90,
+          "column": 1
+        },
+        {
+          "title": "Test 1: ゲスト認証 UI - ボタンクリック",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2567,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "\n🟢 Test 1-2: ゲストボタンクリック\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "✓ Found button: \"⚔ 参加コード・ニックネームで開始\"\n"
+                    },
+                    {
+                      "text": "✓ Button clicked\n"
+                    },
+                    {
+                      "text": "📸 1-2-after-click\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:06:51.237Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-16fb8df2815c70b54fed",
+          "file": "production-ui-test.spec.js",
+          "line": 103,
+          "column": 1
+        },
+        {
+          "title": "Test 1: ゲスト認証 UI - インタビュー画面表示待機",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2356,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "\n🟢 Test 1-3: インタビュー画面表示待機\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "⚠️  Interview screen not found. Body text: \n\n\n\n  \n  \n  \n  \n  \n\n  \n  \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n"
+                    },
+                    {
+                      "text": "📸 1-3-interview-screen\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:06:53.810Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-6285523d2ce5ef9dca96",
+          "file": "production-ui-test.spec.js",
+          "line": 123,
+          "column": 1
+        },
+        {
+          "title": "Test 2: インタビュー永続化 - 回答入力",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14678,
+                  "error": {
+                    "message": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n",
+                    "stack": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:179:22",
+                    "location": {
+                      "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                      "column": 22,
+                      "line": 179
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 177 |\u001b[39m     \u001b[36mconst\u001b[39m radioBtn \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'input[type=\"radio\"]'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 178 |\u001b[39m     \u001b[36mif\u001b[39m (radioBtn\u001b[33m.\u001b[39misVisible()) {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 179 |\u001b[39m       \u001b[36mawait\u001b[39m radioBtn\u001b[33m.\u001b[39mcheck()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 180 |\u001b[39m       answerCount\u001b[33m++\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 181 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m`✓ Answer ${answerCount}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 182 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                        "column": 22,
+                        "line": 179
+                      },
+                      "message": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n\n\n  177 |     const radioBtn = await page.locator('input[type=\"radio\"]').first();\n  178 |     if (radioBtn.isVisible()) {\n> 179 |       await radioBtn.check();\n      |                      ^\n  180 |       answerCount++;\n  181 |       console.log(`✓ Answer ${answerCount}`);\n  182 |\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:179:22"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "\n🟢 Test 2-1: インタビュー回答入力\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:06:56.171Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\\video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                    "column": 22,
+                    "line": 179
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-a09f6acab2387574e4fc",
+          "file": "production-ui-test.spec.js",
+          "line": 161,
+          "column": 1
+        },
+        {
+          "title": "Test 2: インタビュー永続化 - 再読み込み・復元",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 14629,
+                  "error": {
+                    "message": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n",
+                    "stack": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:219:22",
+                    "location": {
+                      "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                      "column": 22,
+                      "line": 219
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 217 |\u001b[39m     \u001b[36mconst\u001b[39m radioBtn \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'input[type=\"radio\"]'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 218 |\u001b[39m     \u001b[36mif\u001b[39m (radioBtn\u001b[33m.\u001b[39misVisible()) {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 219 |\u001b[39m       \u001b[36mawait\u001b[39m radioBtn\u001b[33m.\u001b[39mcheck()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 220 |\u001b[39m       \u001b[36mconst\u001b[39m nextBtn \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'button:has-text(\"次へ\"), button:has-text(\"進む\")'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 221 |\u001b[39m       \u001b[36mif\u001b[39m (nextBtn\u001b[33m.\u001b[39misVisible()) {\n \u001b[90m 222 |\u001b[39m         \u001b[36mawait\u001b[39m nextBtn\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                        "column": 22,
+                        "line": 219
+                      },
+                      "message": "TimeoutError: locator.check: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=\"radio\"]').first()\u001b[22m\n\n\n  217 |     const radioBtn = await page.locator('input[type=\"radio\"]').first();\n  218 |     if (radioBtn.isVisible()) {\n> 219 |       await radioBtn.check();\n      |                      ^\n  220 |       const nextBtn = await page.locator('button:has-text(\"次へ\"), button:has-text(\"進む\")').first();\n  221 |       if (nextBtn.isVisible()) {\n  222 |         await nextBtn.click();\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:219:22"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "\n🟢 Test 2-2: 再読み込み・復元\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "✓ Initial question: ヴィタリア転生録\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:07:11.236Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\\video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                    "column": 22,
+                    "line": 219
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-a0a08b73214bd05e9f04",
+          "file": "production-ui-test.spec.js",
+          "line": 200,
+          "column": 1
+        },
+        {
+          "title": "Test 3: A・B 分離 - ユーザーA初期化",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 13756,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('select, [role=\"combobox\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <select aria-label=\"睡眠の質\" id=\"sleep-quality\">…</select>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    10 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('select, [role=\"combobox\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <select aria-label=\"睡眠の質\" id=\"sleep-quality\">…</select>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    10 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:272:22",
+                    "location": {
+                      "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                      "column": 22,
+                      "line": 272
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 270 |\u001b[39m   \u001b[36mconst\u001b[39m moodSelect \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m pageA\u001b[33m.\u001b[39mlocator(\u001b[32m'select, [role=\"combobox\"]'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 271 |\u001b[39m   \u001b[36mif\u001b[39m (moodSelect\u001b[33m.\u001b[39misVisible()) {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 272 |\u001b[39m     \u001b[36mawait\u001b[39m moodSelect\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 273 |\u001b[39m     \u001b[36mawait\u001b[39m pageA\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m500\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 274 |\u001b[39m     \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m pageA\u001b[33m.\u001b[39mlocator(\u001b[32m'option'\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 275 |\u001b[39m     \u001b[36mif\u001b[39m (option\u001b[33m.\u001b[39misVisible()) {\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                        "column": 22,
+                        "line": 272
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('select, [role=\"combobox\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <select aria-label=\"睡眠の質\" id=\"sleep-quality\">…</select>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    10 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n\n  270 |   const moodSelect = await pageA.locator('select, [role=\"combobox\"]').first();\n  271 |   if (moodSelect.isVisible()) {\n> 272 |     await moodSelect.click();\n      |                      ^\n  273 |     await pageA.waitForTimeout(500);\n  274 |     const option = await pageA.locator('option').first();\n  275 |     if (option.isVisible()) {\n    at C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js:272:22"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "\n🔵 Test 3-1: ユーザーA - 独立コンテキスト\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:07:26.306Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\tests\\production-ui-test.spec.js",
+                    "column": 22,
+                    "line": 272
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-9b8cd158193b101cb3d7",
+          "file": "production-ui-test.spec.js",
+          "line": 255,
+          "column": 1
+        },
+        {
+          "title": "Test 3: A・B 分離 - ユーザーB分離確認",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4930,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "\n🔵 Test 3-2: ユーザーB - 分離確認\n"
+                    },
+                    {
+                      "text": "[ERROR] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "✓ User B initial state: clean (mood not pre-selected)\n"
+                    },
+                    {
+                      "text": "📸 3-2-userB\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:07:40.525Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-c8e8ca65852f5f08b573",
+          "file": "production-ui-test.spec.js",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "title": "Final Report",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "\n\n========================================\n"
+                    },
+                    {
+                      "text": "📋 PRODUCTION UI TEST REPORT\n"
+                    },
+                    {
+                      "text": "========================================\n\n"
+                    },
+                    {
+                      "text": "Test Run ID: ui-test-1784030860517\n"
+                    },
+                    {
+                      "text": "Timestamp: 2026-07-14T12:07:40.517Z\n"
+                    },
+                    {
+                      "text": "\n📊 Test Results:\n\n"
+                    },
+                    {
+                      "text": "✅ userB_clean_state: PASS\n"
+                    },
+                    {
+                      "text": "\n📈 Summary: 1/1 tests passed\n"
+                    },
+                    {
+                      "text": "\n⚠️  Console Errors (1):\n"
+                    },
+                    {
+                      "text": "  - [error] The script has an unsupported MIME type ('text/html').\n"
+                    },
+                    {
+                      "text": "\n🔌 Auth/Firestore Requests:\n"
+                    },
+                    {
+                      "text": "  - Firebase Auth: 0 requests\n"
+                    },
+                    {
+                      "text": "  - Firestore: 0 requests\n"
+                    },
+                    {
+                      "text": "\n📁 Screenshots: C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui\n"
+                    },
+                    {
+                      "text": "📄 Report: C:\\Users\\fukuf\\OneDrive\\デスクトップ\\WebPages\\新小児がん\\test-results\\production-ui\\report.json\n\n"
+                    },
+                    {
+                      "text": "========================================\n\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-07-14T12:07:45.545Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1ce55807bc836a7aec8-4ae7584a335854ee7fb9",
+          "file": "production-ui-test.spec.js",
+          "line": 317,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-14T12:06:45.660Z",
+    "duration": 59956.671,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

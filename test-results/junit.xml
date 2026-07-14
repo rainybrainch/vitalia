@@ -1,0 +1,239 @@
+<testsuites id="" name="" tests="8" failures="0" skipped="0" errors="3" time="59.956671">
+<testsuite name="production-ui-test.spec.js" timestamp="2026-07-14T12:06:45.708Z" hostname="chromium" tests="8" failures="0" skipped="0" time="58.055" errors="3">
+<testcase name="Test 1: ゲスト認証 UI - ページロード" classname="production-ui-test.spec.js" time="5.138">
+<system-out>
+<![CDATA[
+🟢 Test 1-1: ページロード
+[ERROR] The script has an unsupported MIME type ('text/html').
+✓ Title: ヴィタリア転生録 ― ゲームホーム
+📸 1-1-landing
+]]>
+</system-out>
+</testcase>
+<testcase name="Test 1: ゲスト認証 UI - ボタンクリック" classname="production-ui-test.spec.js" time="2.567">
+<system-out>
+<![CDATA[
+🟢 Test 1-2: ゲストボタンクリック
+[ERROR] The script has an unsupported MIME type ('text/html').
+✓ Found button: "⚔ 参加コード・ニックネームで開始"
+✓ Button clicked
+📸 1-2-after-click
+]]>
+</system-out>
+</testcase>
+<testcase name="Test 1: ゲスト認証 UI - インタビュー画面表示待機" classname="production-ui-test.spec.js" time="2.356">
+<system-out>
+<![CDATA[
+🟢 Test 1-3: インタビュー画面表示待機
+[ERROR] The script has an unsupported MIME type ('text/html').
+⚠️  Interview screen not found. Body text: 
+
+
+
+  
+  
+  
+  
+  
+
+  
+  
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+📸 1-3-interview-screen
+]]>
+</system-out>
+</testcase>
+<testcase name="Test 2: インタビュー永続化 - 回答入力" classname="production-ui-test.spec.js" time="14.678">
+<system-out>
+<![CDATA[
+🟢 Test 2-1: インタビュー回答入力
+[ERROR] The script has an unsupported MIME type ('text/html').
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\video.webm]]
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\error-context.md]]
+]]>
+</system-out>
+<error message="locator.check: Timeout 10000ms exceeded." type="TimeoutError">
+<![CDATA[  [chromium] › production-ui-test.spec.js:161:1 › Test 2: インタビュー永続化 - 回答入力 ─────────────────────────
+
+    TimeoutError: locator.check: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for locator('input[type="radio"]').first()
+
+
+      177 |     const radioBtn = await page.locator('input[type="radio"]').first();
+      178 |     if (radioBtn.isVisible()) {
+    > 179 |       await radioBtn.check();
+          |                      ^
+      180 |       answerCount++;
+      181 |       console.log(`✓ Answer ${answerCount}`);
+      182 |
+        at C:\Users\fukuf\OneDrive\デスクトップ\WebPages\新小児がん\tests\production-ui-test.spec.js:179:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\production-ui-test-Test-2-インタビュー永続化---回答入力-chromium\error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Test 2: インタビュー永続化 - 再読み込み・復元" classname="production-ui-test.spec.js" time="14.629">
+<system-out>
+<![CDATA[
+🟢 Test 2-2: 再読み込み・復元
+[ERROR] The script has an unsupported MIME type ('text/html').
+✓ Initial question: ヴィタリア転生録
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\video.webm]]
+
+[[ATTACHMENT|production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\error-context.md]]
+]]>
+</system-out>
+<error message="locator.check: Timeout 10000ms exceeded." type="TimeoutError">
+<![CDATA[  [chromium] › production-ui-test.spec.js:200:1 › Test 2: インタビュー永続化 - 再読み込み・復元 ─────────────────────
+
+    TimeoutError: locator.check: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for locator('input[type="radio"]').first()
+
+
+      217 |     const radioBtn = await page.locator('input[type="radio"]').first();
+      218 |     if (radioBtn.isVisible()) {
+    > 219 |       await radioBtn.check();
+          |                      ^
+      220 |       const nextBtn = await page.locator('button:has-text("次へ"), button:has-text("進む")').first();
+      221 |       if (nextBtn.isVisible()) {
+      222 |         await nextBtn.click();
+        at C:\Users\fukuf\OneDrive\デスクトップ\WebPages\新小児がん\tests\production-ui-test.spec.js:219:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\production-ui-test-Test-2-インタビュー永続化---再読み込み・復元-chromium\error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Test 3: A・B 分離 - ユーザーA初期化" classname="production-ui-test.spec.js" time="13.756">
+<system-out>
+<![CDATA[
+🔵 Test 3-1: ユーザーA - 独立コンテキスト
+[ERROR] The script has an unsupported MIME type ('text/html').
+
+[[ATTACHMENT|production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\error-context.md]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 10000ms exceeded." type="TimeoutError">
+<![CDATA[  [chromium] › production-ui-test.spec.js:255:1 › Test 3: A・B 分離 - ユーザーA初期化 ────────────────────────
+
+    TimeoutError: locator.click: Timeout 10000ms exceeded.
+    Call log:
+      - waiting for locator('select, [role="combobox"]').first()
+        - locator resolved to <select aria-label="睡眠の質" id="sleep-quality">…</select>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is not visible
+        - retrying click action
+          - waiting 100ms
+        10 × waiting for element to be visible, enabled and stable
+           - element is not visible
+         - retrying click action
+           - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      270 |   const moodSelect = await pageA.locator('select, [role="combobox"]').first();
+      271 |   if (moodSelect.isVisible()) {
+    > 272 |     await moodSelect.click();
+          |                      ^
+      273 |     await pageA.waitForTimeout(500);
+      274 |     const option = await pageA.locator('option').first();
+      275 |     if (option.isVisible()) {
+        at C:\Users\fukuf\OneDrive\デスクトップ\WebPages\新小児がん\tests\production-ui-test.spec.js:272:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\production-ui-test-Test-3-A・B-分離---ユーザーA初期化-chromium\error-context.md
+]]>
+</error>
+</testcase>
+<testcase name="Test 3: A・B 分離 - ユーザーB分離確認" classname="production-ui-test.spec.js" time="4.93">
+<system-out>
+<![CDATA[
+🔵 Test 3-2: ユーザーB - 分離確認
+[ERROR] The script has an unsupported MIME type ('text/html').
+✓ User B initial state: clean (mood not pre-selected)
+📸 3-2-userB
+]]>
+</system-out>
+</testcase>
+<testcase name="Final Report" classname="production-ui-test.spec.js" time="0.001">
+<system-out>
+<![CDATA[
+
+========================================
+📋 PRODUCTION UI TEST REPORT
+========================================
+
+Test Run ID: ui-test-1784030860517
+Timestamp: 2026-07-14T12:07:40.517Z
+
+📊 Test Results:
+
+✅ userB_clean_state: PASS
+
+📈 Summary: 1/1 tests passed
+
+⚠️  Console Errors (1):
+  - [error] The script has an unsupported MIME type ('text/html').
+
+🔌 Auth/Firestore Requests:
+  - Firebase Auth: 0 requests
+  - Firestore: 0 requests
+
+📁 Screenshots: C:\Users\fukuf\OneDrive\デスクトップ\WebPages\新小児がん\test-results\production-ui
+📄 Report: C:\Users\fukuf\OneDrive\デスクトップ\WebPages\新小児がん\test-results\production-ui\report.json
+
+========================================
+
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
