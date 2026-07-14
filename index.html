@@ -4803,11 +4803,15 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // ===== Firestore グローバル公開（Luna 会話保存等で使用） =====
+window.auth = auth;
+window.db = db;
 window.vitaliaDb = db;
 window.doc = doc;
 window.collection = collection;
 window.setDoc = setDoc;
+window.getDoc = getDoc;
 window.getDocs = getDocs;
+window.updateDoc = updateDoc;
 window.query = query;
 window.orderBy = orderBy;
 window.limit = limit;

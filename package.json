@@ -9,7 +9,9 @@
     "start": "node api-server.js",
     "setup": "node setup-env.js",
     "setup:dev": "node setup-env.js && npm run dev",
-    "test:participants": "cross-env USE_FIREBASE_EMULATOR=true firebase emulators:exec --project vitalia-test --only auth,firestore \"node test-participants-50.js\""
+    "test:participants": "cross-env USE_FIREBASE_EMULATOR=true firebase emulators:exec --project vitalia-test --only auth,firestore \"node test-participants-50.js\"",
+    "test:production-smoke": "cross-env BASE_URL=https://shounigann.web.app playwright test tests/production-smoke-v2.spec.js",
+    "test:production-smoke:headed": "cross-env BASE_URL=https://shounigann.web.app playwright test tests/production-smoke-v2.spec.js --headed"
   },
   "keywords": [
     "vitalia",
@@ -27,6 +29,7 @@
     "firebase-admin": "^14.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "cross-env": "^7.0.3",
     "playwright": "^1.61.1"
   }
