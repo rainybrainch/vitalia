@@ -836,7 +836,7 @@
     <!-- ===== ローディング画面 ===== -->
     <div id="loading-screen">
         <div class="ls-char">
-            <img src="image2/1runa.png" alt="Luna" onerror="this.style.opacity='0.5'">
+            <img src="image/runa.jpeg" alt="Luna" onerror="this.style.opacity='0.5'">
         </div>
         <div class="ls-title">VITALIA</div>
         <div class="ls-sub">Life Log</div>
@@ -853,7 +853,7 @@
         <div class="lp-hero">
             <div class="lp-rune">Welcome to</div>
             <div class="lp-char">
-                <img src="image2/1runa.png" alt="Luna" onerror="this.style.opacity='0.5'">
+                <img src="image/runa.jpeg" alt="Luna" onerror="this.style.opacity='0.5'">
             </div>
             <div class="lp-title">VITALIA</div>
             <div class="lp-subtitle">Life Log</div>
@@ -884,6 +884,36 @@
         </div>
     </div>
 
+    <!-- ===== インタビュー画面 ===== -->
+    <div id="interview-screen" style="display: none; position: fixed; inset: 0; z-index: 500; background: var(--bg); flex-direction: column; padding: 20px; overflow-y: auto;">
+        <div style="display: flex; flex-direction: column; gap: 20px; max-width: 100%; margin: 0 auto;">
+            <!-- ルナ画像 -->
+            <div style="display: flex; justify-content: center;">
+                <img src="image/runa.jpeg" alt="Luna" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;" onerror="this.style.opacity='0.5'">
+            </div>
+
+            <!-- ルナの発言 -->
+            <div id="interview-luna-text" style="text-align: center; font-size: 0.9rem; color: var(--muted); line-height: 1.6;"></div>
+
+            <!-- 質問 -->
+            <div id="interview-question" style="font-size: 1rem; color: var(--text); line-height: 1.8; white-space: pre-wrap;"></div>
+
+            <!-- 回答欄 -->
+            <div id="interview-answer-area" style="display: flex; flex-direction: column; gap: 10px;"></div>
+
+            <!-- 進捗表示 -->
+            <div id="interview-progress" style="font-size: 0.8rem; color: var(--muted); text-align: center;"></div>
+
+            <!-- 送信ボタン -->
+            <button id="interview-submit-btn" style="padding: 12px; background: linear-gradient(135deg, rgba(201, 168, 76, .3), rgba(201, 168, 76, .15)); border: 1px solid rgba(201, 168, 76, .45); border-radius: 8px; color: var(--gold2); cursor: pointer; font-weight: 700; margin-top: 10px;">次へ</button>
+
+            <!-- 中断案内 -->
+            <div style="font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 20px;">
+                ここで中断しても、次回ログインしたときに続きから開始できます
+            </div>
+        </div>
+    </div>
+
     <!-- ===== アプリ画面 ===== -->
     <div id="app-container">
         <!-- ホーム画面 -->
@@ -898,7 +928,7 @@
 
             <div class="luna-greeting">
                 <div class="luna-image">
-                    <img src="image2/1runa.png" alt="Luna" onerror="this.style.opacity='0.5'">
+                    <img src="image/runa.jpeg" alt="Luna" onerror="this.style.opacity='0.5'">
                 </div>
                 <div class="luna-text">
                     <div class="luna-greeting-text" id="luna-greeting">おはよう！今日も一緒に頑張ろう</div>
@@ -931,7 +961,7 @@
                 <div class="recorder-date" id="recorder-date"></div>
             </div>
 
-            <form id="recorder-form" onsubmit="handleRecorderSubmit(event)">
+            <form id="recorder-form">
                 <div class="form-group">
                     <label>心の状態</label>
                     <div class="mood-buttons" id="mood-buttons-container"></div>
@@ -945,18 +975,45 @@
                 </div>
 
                 <div class="form-group">
-                    <label>運動時間（分）</label>
-                    <input type="number" id="exercise-input" name="exercise" placeholder="0" min="0">
+                    <label>運動</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <button type="button" class="mood-btn" data-mets="3.5" style="flex: 0 1 auto; padding: 8px 12px;">🚶 ウォーキング</button>
+                        <button type="button" class="mood-btn" data-mets="7.0" style="flex: 0 1 auto; padding: 8px 12px;">🏃 ジョギング</button>
+                        <button type="button" class="mood-btn" data-mets="8.0" style="flex: 0 1 auto; padding: 8px 12px;">🚴 サイクリング</button>
+                        <button type="button" class="mood-btn" data-mets="8.0" style="flex: 0 1 auto; padding: 8px 12px;">🏊 スイミング</button>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <label style="min-width: 60px; margin: 0;">METs値:</label>
+                        <input type="number" id="exercise-input" name="exercise" placeholder="0" min="0" style="flex: 1;" step="0.1">
+                        <select id="exercise-select" name="exercise_type" style="padding: 8px; border-radius: 8px; border: 1px solid rgba(201, 168, 76, .18); background: rgba(255, 255, 255, .05); color: var(--text);">
+                            <option value="">選択</option>
+                            <option value="walking">ウォーキング</option>
+                            <option value="jogging">ジョギング</option>
+                            <option value="cycling">サイクリング</option>
+                            <option value="swimming">スイミング</option>
+                            <option value="sports">スポーツ</option>
+                            <option value="other">その他</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label>食事</label>
-                    <input type="text" id="food-input" name="food" placeholder="例：朝食・昼食・夕食">
+                    <textarea id="food-input" name="food" placeholder="例：朝食・昼食・夕食の内容を記録" rows="2"></textarea>
                 </div>
 
                 <div class="form-group">
                     <label>睡眠時間（時間）</label>
-                    <input type="number" id="sleep-input" name="sleep" placeholder="0" min="0" step="0.5">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="number" id="sleep-input" name="sleep" placeholder="0" min="0" step="0.5" style="flex: 1;">
+                        <select id="sleep-quality-select" name="sleep_quality" style="padding: 8px; border-radius: 8px; border: 1px solid rgba(201, 168, 76, .18); background: rgba(255, 255, 255, .05); color: var(--text);">
+                            <option value="">選択</option>
+                            <option value="excellent">良好</option>
+                            <option value="good">まあまあ</option>
+                            <option value="normal">普通</option>
+                            <option value="poor">悪い</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -1016,12 +1073,15 @@
         </nav>
     </div>
 
+    <!-- Health Recorder Test Suite (Development Only) -->
+    <script src="test-health-recorder.js" defer></script>
+
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut }
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut }
             from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc }
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, serverTimestamp, orderBy }
             from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -1037,21 +1097,106 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // ✅ Critical 2: db をグローバル化（外部スクリプトからアクセス可能）
+        window.vitaliaDb = db;
+
+        // ✅ Critical 3: Firebase Firestore 関数をグローバル化（外部スクリプトからアクセス可能）
+        window.doc = doc;
+        window.getDoc = getDoc;
+        window.setDoc = setDoc;
+        window.updateDoc = updateDoc;
+        window.collection = collection;
+        window.query = query;
+        window.where = where;
+        window.getDocs = getDocs;
+        window.serverTimestamp = serverTimestamp;
+        window.orderBy = orderBy;
+
         let currentUser = null;
         let currentScreen = 'home';
 
+        // Phase B-2: ページ再読み込み時にゲストユーザーを復元
+        function restoreGuestUser() {
+            try {
+                const guestStateStr = sessionStorage.getItem('guestInterviewState');
+                if (guestStateStr) {
+                    const guestState = JSON.parse(guestStateStr);
+                    if (guestState.userId) {
+                        currentUser = {
+                            uid: guestState.userId,
+                            email: null,
+                            isAnonymous: true
+                        };
+                        window.vitaliaCurrentUser = currentUser;
+                        window.guestInterviewState = guestState;
+                        console.log('[Auth] Guest user restored:', guestState.userId);
+                        return true;
+                    }
+                }
+            } catch (error) {
+                console.error('[Auth] Failed to restore guest user:', error);
+            }
+            return false;
+        }
+
         // ===== グローバル関数 =====
-        window.navigateTo = function(screenName) {
+        // ✅ Critical 3: navigateTo() を event.target 非依存に修正
+        window.navigateTo = function(screenName, sourceElement = null) {
             const screens = document.querySelectorAll('.screen');
             screens.forEach(s => s.classList.remove('active'));
-            document.getElementById(`${screenName}-screen`).classList.add('active');
 
+            const targetScreen = document.getElementById(`${screenName}-screen`);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            } else {
+                console.warn(`[App] スクリーン '${screenName}-screen' が見つかりません`);
+                return;
+            }
+
+            // ナビゲーションボタン更新（event 非依存）
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            event.target.closest('.nav-btn').classList.add('active');
+
+            // screenName から対応するナビゲーションボタンを特定して active にする
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const screenToNavIndex = {
+                'home': 0,
+                'recorder': 1,
+                'calendar': 2
+            };
+
+            const navIndex = screenToNavIndex[screenName];
+            if (navIndex !== undefined && navButtons[navIndex]) {
+                navButtons[navIndex].classList.add('active');
+            } else if (sourceElement) {
+                // fallback: sourceElement が渡された場合はそれを使用
+                const navBtn = sourceElement.closest('.nav-btn');
+                if (navBtn) {
+                    navBtn.classList.add('active');
+                }
+            }
 
             currentScreen = screenName;
+
+            // Phase B-1: スクリーン遷移時の読み込み
+            if (screenName === 'calendar' && currentUser) {
+                setTimeout(() => {
+                    if (typeof loadCalendarRecords === 'function') {
+                        loadCalendarRecords();
+                    }
+                }, 100);
+            } else if (screenName === 'home' && currentUser) {
+                setTimeout(() => {
+                    if (typeof loadTodayStatus === 'function') {
+                        loadTodayStatus();
+                    }
+                    if (typeof loadRecentLogs === 'function') {
+                        loadRecentLogs(7);
+                    }
+                }, 100);
+            }
+
             console.log(`[App] 移動: ${screenName}`);
         };
 
@@ -1064,6 +1209,7 @@
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 console.log('[Auth] ログイン成功:', userCredential.user.email);
                 currentUser = userCredential.user;
+                window.vitaliaCurrentUser = userCredential.user;  // ✅ グローバル化
                 showApp();
             } catch (error) {
                 console.error('[Auth] ログインエラー:', error.message);
@@ -1086,6 +1232,7 @@
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 console.log('[Auth] アカウント作成成功:', userCredential.user.email);
                 currentUser = userCredential.user;
+                window.vitaliaCurrentUser = userCredential.user;  // ✅ グローバル化
                 showApp();
             } catch (error) {
                 console.error('[Auth] アカウント作成エラー:', error.message);
@@ -1094,17 +1241,122 @@
             }
         };
 
-        window.handleGuestLogin = function() {
+        window.handleGuestLogin = async function() {
             console.log('[Auth] ゲストログイン');
-            currentUser = { uid: 'guest', email: 'guest@vitalia' };
-            showApp();
+            try {
+                const userCredential = await signInAnonymously(auth);
+                const uid = userCredential.user.uid;
+                console.log('[Auth] Anonymous user created:', uid);
+
+                // Firestore に users/{uid} ドキュメント作成（onAuthStateChanged で自動処理）
+                // ここでは auth state change 待機
+                // onAuthStateChanged で自動的に Firestore ドキュメント作成＋showApp()
+            } catch (error) {
+                console.error('[Auth] Anonymous login failed:', error);
+                alert('ゲストログインに失敗しました: ' + error.message);
+            }
         };
 
-        window.handleRecorderSubmit = function(event) {
+        window.handleRecorderSubmit = async function(event) {
             event.preventDefault();
-            console.log('[Recorder] フォーム送信（Phase B で実装）');
-            alert('Phase B で実装します：\n・Firestore 保存\n・ルナの補足質問\n・AI コメント生成');
-            navigateTo('home');
+
+            try {
+                // ユーザー確認
+                if (!currentUser || !window.vitaliaCurrentUser) {
+                    console.error('[Health] No user logged in');
+                    alert('ログインしてください');
+                    return;
+                }
+
+                const uid = window.vitaliaCurrentUser.uid;
+
+                // フォームデータ取得
+                const moodBtn = document.querySelector('.mood-btn.active');
+                const conditionBtn = document.querySelector('.condition-btn.active');
+
+                const formData = {
+                    mood: moodBtn?.dataset.mood || null,
+                    condition: conditionBtn?.dataset.condition || null,
+                    exercise: parseFloat(document.getElementById('exercise-input')?.value || 0),
+                    exercise_type: document.getElementById('exercise-select')?.value || '',
+                    food: document.getElementById('food-input')?.value || '',
+                    sleep: parseFloat(document.getElementById('sleep-input')?.value || 0),
+                    sleep_quality: document.getElementById('sleep-quality-select')?.value || '',
+                    events: document.getElementById('events-input')?.value || '',
+                    freetext: document.getElementById('freetext-input')?.value || ''
+                };
+
+                // バリデーション
+                if (!formData.mood || !formData.condition) {
+                    alert('心の状態と体調を選択してください');
+                    return;
+                }
+
+                console.log('[Health] Saving entry:', formData);
+
+                // DiaryManager が初期化されているか確認
+                if (!window.diaryManager) {
+                    console.error('[Health] DiaryManager not initialized');
+                    alert('システムエラーです。ページをリロードしてください');
+                    return;
+                }
+
+                // Firestore に保存
+                const dateKey = window.diaryManager.getTodayDateKey();
+                const journalData = {
+                    journal: {
+                        mood: formData.mood,
+                        condition: formData.condition,
+                        exercise: {
+                            minutes: formData.exercise,
+                            type: formData.exercise_type,
+                            note: ''
+                        },
+                        food: {
+                            note: formData.food
+                        },
+                        sleep: {
+                            hours: formData.sleep,
+                            quality: formData.sleep_quality,
+                            note: ''
+                        },
+                        events: formData.events,
+                        freeText: formData.freetext,
+                        // 互換性フィールド
+                        achievements: '',
+                        difficulties: '',
+                        tomorrow: ''
+                    }
+                };
+
+                // ローカルストレージにダーティフラグを設定（オフライン対応）
+                window.diaryManager.setDirty(dateKey, journalData);
+
+                // Firebase に保存
+                await window.diaryManager.saveEntry(dateKey, journalData);
+
+                console.log('[Health] Save complete:', dateKey);
+
+                // 保存完了演出
+                const submitBtn = event.target.querySelector('[type="submit"]') || event.target;
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = '✅ 保存しました';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+
+                    // 3秒後にホーム画面に戻る
+                    setTimeout(() => {
+                        navigateTo('home');
+                    }, 1500);
+                }, 1500);
+
+            } catch (error) {
+                console.error('[Health] Save error:', error);
+                alert('保存に失敗しました: ' + error.message);
+            }
         };
 
         // ===== UI初期化 =====
@@ -1159,6 +1411,39 @@
                 conditionContainer.appendChild(btn);
             });
 
+            // ===== METs ボタンのイベントリスナー =====
+            document.querySelectorAll('[data-mets]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const metsValue = btn.dataset.mets;
+                    const exerciseInput = document.getElementById('exercise-input');
+                    const exerciseSelect = document.getElementById('exercise-select');
+
+                    if (exerciseInput) {
+                        exerciseInput.value = metsValue;
+                    }
+
+                    // セレクト値を同期
+                    const exerciseTypeMap = {
+                        '3.5': 'walking',
+                        '7.0': 'jogging',
+                        '8.0': 'cycling' // または swimming
+                    };
+                    if (exerciseSelect && exerciseTypeMap[metsValue]) {
+                        exerciseSelect.value = exerciseTypeMap[metsValue];
+                    }
+
+                    console.log(`[METs] Selected: ${metsValue} (${btn.textContent})`);
+                });
+            });
+
+            // ===== フォーム送信イベント =====
+            const recorderForm = document.getElementById('recorder-form');
+            if (recorderForm) {
+                recorderForm.addEventListener('submit', window.handleRecorderSubmit);
+                console.log('[Recorder] Form submit listener attached');
+            }
+
             // 記録画面の日付
             const today = new Date();
             document.getElementById('recorder-date').textContent = today.toLocaleDateString('ja-JP');
@@ -1206,16 +1491,21 @@
                 dateCell.className = 'calendar-date';
                 dateCell.textContent = date;
 
+                // YYYYMMDD 形式で data-date を設定
+                const dateKey = `${year}${String(month + 1).padStart(2, '0')}${String(date).padStart(2, '0')}`;
+                dateCell.setAttribute('data-date', dateKey);
+
                 if (year === today.getFullYear() && month === today.getMonth() && date === today.getDate()) {
                     dateCell.classList.add('today');
                 }
 
-                if (Math.random() > 0.7) {
-                    dateCell.classList.add('has-log');
-                }
+                // has-log クラスは now 時点では付けない（loadCalendarRecords() で付ける）
+                // if (Math.random() > 0.7) {
+                //     dateCell.classList.add('has-log');
+                // }
 
                 dateCell.addEventListener('click', () => {
-                    console.log(`[Calendar] クリック: ${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`);
+                    console.log(`[Calendar] クリック: ${dateKey}`);
                     alert('Phase B で詳細表示を実装します');
                 });
 
@@ -1254,12 +1544,84 @@
             document.getElementById('luna-greeting').textContent = greeting;
         }
 
-        function showApp() {
+        async function showApp() {
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('login-screen').style.display = 'none';
+
+            // Phase B-2: インタビュー状態確認
+            if (currentUser && window.VitaliaInterview) {
+                try {
+                    const interviewStarted = await window.VitaliaInterview.start(currentUser);
+
+                    if (interviewStarted) {
+                        // インタビュー画面を表示
+                        document.getElementById('interview-screen').style.display = 'flex';
+                        document.getElementById('app-container').style.display = 'none';
+                        document.querySelector('.bottom-nav').style.display = 'none';  // ナビゲーション非表示
+
+                        // 次の質問を判定
+                        let questionToDisplay = null;
+                        const state = window.VitaliaInterview.getState();
+
+                        if (state && state.currentQuestionId) {
+                            // 途中再開：次の質問を取得
+                            const currentQuestion = window.VitaliaInterview.getQuestion(state.currentQuestionId);
+                            const nextId = window.VitaliaInterview.getNextQuestionId(
+                                state.currentQuestionId,
+                                state.answers[state.currentQuestionId]
+                            );
+
+                            if (nextId) {
+                                questionToDisplay = window.VitaliaInterview.getQuestion(nextId);
+                                console.log('[B2] Resuming from question:', state.currentQuestionId, '→', nextId);
+                            }
+                        }
+
+                        // 最初の質問を表示（再開でない場合）
+                        if (!questionToDisplay) {
+                            questionToDisplay = window.VitaliaInterview.getFirstQuestionOfStep('STEP1');
+                            console.log('[B2] Starting first question');
+                        }
+
+                        if (questionToDisplay) {
+                            displayInterviewQuestion(questionToDisplay);
+                        }
+                        console.log('[App] インタビュー画面表示');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('[App] Interview start error:', error);
+                }
+            }
+
+            // 通常のアプリ画面を表示
+            document.getElementById('interview-screen').style.display = 'none';
             document.getElementById('app-container').style.display = 'flex';
+            document.querySelector('.bottom-nav').style.display = 'flex';  // ナビゲーション表示
             initHomeScreen();
+
+            // ✅ Critical: DiaryManager 初期化（healthデータ保存用）
+            if (currentUser && typeof DiaryManager !== 'undefined') {
+                window.diaryManager = new DiaryManager(db, currentUser.uid);
+                console.log('[Health] DiaryManager initialized for user:', currentUser.uid);
+            } else if (!window.diaryManager) {
+                console.warn('[Health] DiaryManager not initialized - DiaryManager class missing or user not logged in');
+            }
+
             initUI();
+
+            // Phase B-1: ホーム画面の読み込み
+            if (currentUser) {
+                setTimeout(() => {
+                    if (typeof loadTodayStatus === 'function') {
+                        loadTodayStatus();
+                    }
+                    if (typeof loadRecentLogs === 'function') {
+                        loadRecentLogs(7);
+                    }
+                }, 500);
+            }
+
             console.log('[App] アプリ表示');
         }
 
@@ -1272,24 +1634,374 @@
 
         // ===== 認証状態監視 =====
         let authTimeout = setTimeout(() => {
-            console.log('[Auth] タイムアウト：ログイン画面表示');
-            document.getElementById('loading-screen').style.display = 'none';
-            document.getElementById('login-screen').style.display = 'flex';
-        }, 2000);
+            console.log('[Auth] タイムアウト：ゲストユーザー復元試行');
 
-        onAuthStateChanged(auth, (user) => {
-            clearTimeout(authTimeout);
-            if (user) {
-                console.log('[Auth] ログイン状態:', user.email);
-                currentUser = user;
+            // ゲストユーザーが復元できるか確認
+            if (restoreGuestUser()) {
+                console.log('[Auth] Guest user restored on timeout');
                 showApp();
             } else {
-                console.log('[Auth] ログイン状態: なし');
-                showLogin();
+                console.log('[Auth] タイムアウト：ログイン画面表示');
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'flex';
             }
+        }, 2000);
+
+        onAuthStateChanged(auth, async (user) => {
+            try {
+                clearTimeout(authTimeout);
+                if (user) {
+                    const isAnonymous = user.isAnonymous;
+                    console.log('[Auth] ログイン状態:', isAnonymous ? 'Anonymous (' + user.uid + ')' : user.email);
+                    currentUser = user;
+                    window.vitaliaCurrentUser = user;  // ✅ グローバル化：外部スクリプトからアクセス可能に
+
+                    // Phase B-2: ユーザードキュメントを初期化（存在しない場合）
+                    try {
+                        const userRef = doc(db, `users/${user.uid}`);
+                        const userSnap = await getDoc(userRef);
+
+                        if (!userSnap.exists()) {
+                            console.log('[Auth] Creating new user document for', isAnonymous ? 'Anonymous' : 'Email', 'user');
+                            await setDoc(userRef, {
+                                uid: user.uid,
+                                email: user.email || null,
+                                displayName: user.displayName || null,
+                                participantId: null,  // ✅ 参加者ID（後で設定）
+                                role: 'participant',  // ✅ デフォルトロール
+                                interviewStatus: 'not_started',  // ✅ インタビュー状態
+                                interviewCompleted: false,
+                                interviewCompletedAt: null,
+                                interviewVersion: 'v1',
+                                activeInterviewSessionId: null,
+                                createdAt: serverTimestamp(),
+                                lastLoginAt: serverTimestamp()
+                            });
+                        } else {
+                            // 既存ドキュメントの lastLoginAt を更新
+                            await updateDoc(userRef, {
+                                lastLoginAt: serverTimestamp()
+                            });
+                        }
+                    } catch (error) {
+                        console.error('[Auth] Failed to initialize user document:', error);
+                    }
+
+                    // ✅ Critical-C 修正: module 完全ロード後に showApp() を実行
+                    if (document.readyState === 'loading') {
+                        // ページロード中の場合は DOMContentLoaded を待つ
+                        document.addEventListener('DOMContentLoaded', showApp, { once: true });
+                    } else {
+                        // ページ既にロード完了の場合は即座実行
+                        showApp();
+                    }
+                } else {
+                    console.log('[Auth] ログイン状態: なし');
+                    window.vitaliaCurrentUser = null;  // ✅ ログアウト時もクリア
+                    showLogin();
+                }
+            } catch (error) {
+                console.error('[Auth] onAuthStateChanged エラー発生:');
+                console.error('  name:', error.name);
+                console.error('  message:', error.message);
+                console.error('  stack:', error.stack);
+                console.error('  cause:', error.cause);
+                console.error('  error全体:', error);
+                console.dir(error);
+                clearTimeout(authTimeout);
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('login-screen').style.display = 'flex';
+            }
+        }, (error) => {
+            console.error('[Auth] onAuthStateChanged リスナーエラー:');
+            console.error('  name:', error.name);
+            console.error('  message:', error.message);
+            console.error('  stack:', error.stack);
+            console.error('  cause:', error.cause);
+            console.error('  code:', error.code);
+            console.error('  error全体:', error);
+            console.dir(error);
+            clearTimeout(authTimeout);
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
         });
 
         console.log('[App] 初期化完了');
+
+        // Phase B-2: ページロード完了時にゲストユーザーを復元
+        window.addEventListener('load', () => {
+            console.log('[Auth] Page load event - checking guest user');
+            if (!currentUser && restoreGuestUser()) {
+                console.log('[Auth] Guest user restored on page load');
+                clearTimeout(authTimeout);
+                showApp();
+            }
+        });
+
+        // ===== インタビュー表示関数 =====
+        window.displayInterviewQuestion = function(question) {
+            if (!question) {
+                console.error('[B2] No question provided');
+                return;
+            }
+
+            console.log('[B2] Current question', question.id);
+
+            // ルナの発言（固定）
+            const lunaText = document.getElementById('interview-luna-text');
+            lunaText.textContent = 'こんにちは。私はルナです。\n一緒に生活について考えていきましょう。';
+
+            // 質問文
+            const questionEl = document.getElementById('interview-question');
+            questionEl.textContent = question.text;
+
+            // 回答欄をクリア
+            const answerArea = document.getElementById('interview-answer-area');
+            answerArea.innerHTML = '';
+
+            // 質問の型に応じて回答UI を生成
+            if (question.type === 'text_input') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = 'interview-answer-input';
+                input.placeholder = '回答を入力してください';
+                input.style.cssText = 'padding: 10px; border: 1px solid var(--muted); border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--text); font-family: inherit;';
+                answerArea.appendChild(input);
+            } else if (question.type === 'choice') {
+                question.options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.style.cssText = 'display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(201, 168, 76, .3); border-radius: 6px; cursor: pointer; background: rgba(201, 168, 76, .05);';
+
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'interview-answer';
+                    radio.value = option.value;
+                    radio.style.cursor = 'pointer';
+
+                    const span = document.createElement('span');
+                    span.textContent = option.label;
+                    span.style.color = 'var(--text)';
+
+                    label.appendChild(radio);
+                    label.appendChild(span);
+                    answerArea.appendChild(label);
+                });
+            } else if (question.type === 'checkbox') {
+                question.options.forEach(option => {
+                    const label = document.createElement('label');
+                    label.style.cssText = 'display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(201, 168, 76, .3); border-radius: 6px; cursor: pointer; background: rgba(201, 168, 76, .05);';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = `interview-answer-${option.value}`;
+                    checkbox.value = option.value;
+                    checkbox.style.cursor = 'pointer';
+
+                    const span = document.createElement('span');
+                    span.textContent = option.label;
+                    span.style.color = 'var(--text)';
+
+                    label.appendChild(checkbox);
+                    label.appendChild(span);
+                    answerArea.appendChild(label);
+                });
+            }
+
+            // 進捗表示（STEP単位）
+            const progress = document.getElementById('interview-progress');
+            const stepMap = {
+                'STEP1': '1',
+                'STEP2': '2',
+                'STEP3': '3',
+                'STEP3_2': '3-2',
+                'STEP3_3': '3-3',
+                'STEP4': '4',
+                'STEP4_2': '4-2',
+                'STEP5': '5',
+                'STEP6': '6'
+            };
+            const stepNum = stepMap[question.step] || question.step;
+            progress.textContent = `STEP ${stepNum} / 6`;
+
+            // 送信ボタンリスナー設定
+            const submitBtn = document.getElementById('interview-submit-btn');
+            submitBtn.onclick = () => handleInterviewAnswer(question);
+        };
+
+        // ===== インタビュー回答処理 =====
+        window.handleInterviewAnswer = async function(question) {
+            const submitBtn = document.getElementById('interview-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '保存中...';
+
+            try {
+                let answerValue = null;
+
+                if (question.type === 'text_input') {
+                    const input = document.getElementById('interview-answer-input');
+                    answerValue = input.value.trim();
+
+                    if (!answerValue && question.validation === 'required') {
+                        alert('回答を入力してください');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '次へ';
+                        return;
+                    }
+                } else if (question.type === 'choice') {
+                    const selected = document.querySelector('input[name="interview-answer"]:checked');
+                    if (!selected) {
+                        alert('回答を選択してください');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '次へ';
+                        return;
+                    }
+                    answerValue = selected.value;
+                } else if (question.type === 'checkbox') {
+                    const selected = document.querySelectorAll('input[type="checkbox"]:checked');
+                    if (selected.length === 0) {
+                        alert('1つ以上選択してください');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '次へ';
+                        return;
+                    }
+                    answerValue = Array.from(selected).map(el => el.value);
+                }
+
+                // Firestore に保存
+                const result = await window.VitaliaInterview.submitAnswer(question.id, answerValue);
+
+                if (!result.success) {
+                    alert('回答の保存に失敗しました。もう一度試してください。');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '次へ';
+                    return;
+                }
+
+                console.log('[B2] Answer saved');
+
+                // 次の質問があるか確認
+                if (result.nextQuestion) {
+                    // 少し遅延をつけて次の質問を表示
+                    setTimeout(() => {
+                        window.displayInterviewQuestion(result.nextQuestion);
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '次へ';
+                    }, 300);
+                } else {
+                    // インタビュー完了
+                    console.log('[B2] Interview completed');
+                    submitBtn.textContent = '完了処理中...';
+
+                    try {
+                        const completed = await window.VitaliaInterview.complete();
+
+                        if (completed) {
+                            console.log('[B2] Showing home');
+                            alert('インタビューが完了しました！ホーム画面へ移動します。');
+
+                            // インタビュー画面を非表示
+                            document.getElementById('interview-screen').style.display = 'none';
+                            document.querySelector('.bottom-nav').style.display = 'flex';
+
+                            // アプリ画面を表示
+                            document.getElementById('app-container').style.display = 'flex';
+                            initHomeScreen();
+                            initUI();
+                            navigateTo('home');
+
+                            // ホーム画面の読み込み
+                            setTimeout(() => {
+                                if (typeof loadTodayStatus === 'function') {
+                                    loadTodayStatus();
+                                }
+                                if (typeof loadRecentLogs === 'function') {
+                                    loadRecentLogs(7);
+                                }
+                            }, 500);
+                        } else {
+                            alert('インタビューの完了に失敗しました');
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = '次へ';
+                        }
+                    } catch (error) {
+                        console.error('[B2] Complete error:', error);
+                        alert('エラーが発生しました');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '次へ';
+                    }
+                }
+            } catch (error) {
+                console.error('[B2] Answer submission error:', error);
+                alert('エラーが発生しました');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '次へ';
+            }
+        };
+
+        // ===== Unhandled Promise Rejection キャッチ =====
+        window.addEventListener('unhandledrejection', event => {
+            console.error('[Unhandled Promise Rejection] エラー発生:');
+            console.error('  reason:', event.reason);
+            if (event.reason instanceof Error) {
+                console.error('  reason.name:', event.reason.name);
+                console.error('  reason.message:', event.reason.message);
+                console.error('  reason.stack:', event.reason.stack);
+                console.error('  reason.cause:', event.reason.cause);
+                console.error('  reason.code:', event.reason.code);
+
+                // FetchError 特有の詳細情報
+                if (event.reason.name === 'FetchError') {
+                    console.error('=== Unhandled FetchError 詳細情報 ===');
+                    console.error('  reason.url:', event.reason.url);
+                    console.error('  reason.status:', event.reason.status);
+                    console.error('  reason.statusCode:', event.reason.statusCode);
+                    console.error('  reason.errno:', event.reason.errno);
+                    console.error('  reason.syscall:', event.reason.syscall);
+                    console.error('  reason.address:', event.reason.address);
+                    console.error('  reason.port:', event.reason.port);
+
+                    // Cause チェーンの詳細
+                    if (event.reason.cause) {
+                        console.error('--- Cause チェーン ---');
+                        console.error('  cause.name:', event.reason.cause.name);
+                        console.error('  cause.message:', event.reason.cause.message);
+                        console.error('  cause.code:', event.reason.cause.code);
+                        console.error('  cause.errno:', event.reason.cause.errno);
+                        console.error('  cause.syscall:', event.reason.cause.syscall);
+                    }
+                    console.error('=====================================');
+                }
+            }
+            console.error('  reason全体:', event.reason);
+            console.dir(event.reason);
+        });
+
+        // ===== グローバルエラーハンドラ =====
+        window.addEventListener('error', event => {
+            console.error('[Global Error] エラー発生:');
+            console.error('  message:', event.message);
+            console.error('  filename:', event.filename);
+            console.error('  lineno:', event.lineno);
+            console.error('  colno:', event.colno);
+            console.error('  error:', event.error);
+            if (event.error instanceof Error) {
+                console.error('  error.name:', event.error.name);
+                console.error('  error.stack:', event.error.stack);
+                console.error('  error.cause:', event.error.cause);
+            }
+            console.dir(event.error);
+        });
     </script>
+
+    <!-- Phase B-2 インタビュー実装スクリプト -->
+    <script src="interviewGuideFlow.js"></script>
+    <script src="js/interview-manager.js"></script>
+
+    <!-- Phase B-1 ライフログ実装スクリプト -->
+    <script src="diary-manager.js"></script>
+    <script src="js/lifelog-recorder-submit.js"></script>
+    <script src="js/lifelog-home-load.js"></script>
+    <script src="js/lifelog-home-recent.js"></script>
+    <script src="js/calendar-load.js"></script>
 </body>
 </html>
