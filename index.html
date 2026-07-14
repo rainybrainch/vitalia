@@ -4787,7 +4787,7 @@ body:not(.app-active) .jump-fab{ display: none !important; }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, serverTimestamp }
+import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, serverTimestamp, getDocs, query, orderBy, limit }
   from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -4801,6 +4801,18 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+// ===== Firestore グローバル公開（Luna 会話保存等で使用） =====
+window.vitaliaDb = db;
+window.doc = doc;
+window.collection = collection;
+window.setDoc = setDoc;
+window.getDocs = getDocs;
+window.query = query;
+window.orderBy = orderBy;
+window.limit = limit;
+window.serverTimestamp = serverTimestamp;
+window.vitaliaCurrentUser = null;
 
 let uid = '';
 
@@ -6472,6 +6484,7 @@ onAuthStateChanged(auth, async user=>{
   document.getElementById('loading-screen').style.display='none';
   if(user){
     uid=user.uid;
+    window.vitaliaCurrentUser = user;
     localStorage.setItem('vitalia_uid_hint',uid);
 
     // 削除リクエストの処理（settings からのリダイレクト）
@@ -6601,6 +6614,7 @@ onAuthStateChanged(auth, async user=>{
     }
   } else {
     uid='';
+    window.vitaliaCurrentUser = null;
     localStorage.removeItem('vitalia_uid_hint');
     document.body.classList.remove('app-active');
     document.getElementById('main-screen').style.display='none';

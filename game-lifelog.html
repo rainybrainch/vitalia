@@ -2176,6 +2176,95 @@
             }
             console.dir(event.error);
         });
+
+        // ===== Luna チャット会話保存 =====
+
+        /**
+         * Luna AI とのチャット会話を Firestore に保存
+         * @param {string} userMessage - ユーザーのメッセージ
+         * @param {string} lunaResponse - Luna の応答
+         * @param {object} context - コンテキスト情報 (mood, metsValue, sleepHours等)
+         * @returns {Promise<string|null>} - 保存成功時は conversationId、失敗時は null
+         */
+        async function saveLunaConversation(userMessage, lunaResponse, context) {
+            try {
+                const currentUser = window.vitaliaCurrentUser;
+                if (!currentUser || !currentUser.uid) {
+                    console.warn('[Luna] No user for conversation save');
+                    return null;
+                }
+
+                const uid = currentUser.uid;
+                const conversationId = `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+                const conversationRef = window.doc(
+                    window.vitaliaDb,
+                    `users/${uid}/lunaConversations/${conversationId}`
+                );
+
+                await window.setDoc(conversationRef, {
+                    conversationId: conversationId,
+                    timestamp: window.serverTimestamp(),
+                    userMessage: userMessage,
+                    lunaResponse: lunaResponse,
+                    context: context || {},
+                    messageType: categorizeMessage(userMessage)
+                });
+
+                console.log('[Luna] Conversation saved:', conversationId);
+                return conversationId;
+            } catch (error) {
+                console.error('[Luna] Failed to save conversation:', error.message);
+                return null;
+            }
+        }
+
+        /**
+         * ユーザーメッセージからメッセージタイプを分類
+         * @param {string} message - ユーザーメッセージ
+         * @returns {string} - messageType: "greeting" | "question" | "feedback" | "goal_update"
+         */
+        function categorizeMessage(message) {
+            if (message.includes('こんにちは') || message.includes('おはよう')) return 'greeting';
+            if (message.includes('？') || message.includes('?')) return 'question';
+            if (message.includes('ありがとう') || message.includes('助かり')) return 'feedback';
+            if (message.includes('目標') || message.includes('やる')) return 'goal_update';
+            return 'question';
+        }
+
+        /**
+         * 過去 N 件の Luna チャット会話を読み込み
+         * @param {string} uid - ユーザー ID
+         * @param {number} count - 取得件数（デフォルト: 10）
+         * @returns {Promise<Array>} - 会話オブジェクトの配列
+         */
+        async function loadRecentConversations(uid, count = 10) {
+            try {
+                const conversationsRef = window.collection(
+                    window.vitaliaDb,
+                    `users/${uid}/lunaConversations`
+                );
+
+                const q = window.query(
+                    conversationsRef,
+                    window.orderBy('timestamp', 'desc'),
+                    window.limit(count)
+                );
+
+                const snapshot = await window.getDocs(q);
+                const conversations = [];
+
+                snapshot.forEach(doc => {
+                    conversations.push(doc.data());
+                });
+
+                console.log('[Luna] Loaded conversations:', conversations.length);
+                return conversations;
+            } catch (error) {
+                console.error('[Luna] Failed to load conversations:', error.message);
+                return [];
+            }
+        }
     </script>
 
     <!-- Phase B-2 インタビュー実装スクリプト -->

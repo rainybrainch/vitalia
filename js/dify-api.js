@@ -129,8 +129,6 @@ class DifyAPI {
         headers: {
           'Content-Type': 'application/json'
         },
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify(payload)
       });
 
@@ -148,7 +146,23 @@ class DifyAPI {
           localStorage.setItem('dify_user_session', data.conversation_id);
         }
 
-        return data.answer || '';
+        const lunaResponse = data.output?.text || data.answer || '';
+
+        // ===== Firestore への会話保存 =====
+        // クライアント側で saveLunaConversation があれば呼び出し
+        if (typeof window.saveLunaConversation === 'function' && profile.id) {
+          const context = {
+            mood: profile.current?.mood || 'unknown',
+            metsValue: profile.current?.mets || 0,
+            sleepHours: profile.current?.sleep_hours || 0,
+            changeTarget: profile.health?.change_target || '',
+            summary: window.profileGenerator?.generateSummary(profile) || ''
+          };
+
+          await window.saveLunaConversation(message, lunaResponse, context);
+        }
+
+        return lunaResponse;
       } else {
         const errorText = await response.text();
         console.error('[Dify-HTTP] チャット失敗:', response.status, response.statusText);
@@ -305,6 +319,24 @@ class DifyAPI {
       }
 
       console.log('[Dify] 返答抽出成功:', answer.substring(0, 50) + '...');
+
+      // ===== Firestore への会話保存（初期メッセージ） =====
+      if (typeof window.saveLunaConversation === 'function') {
+        const context = {
+          mood: lunaContext.mood || 'unknown',
+          metsValue: lunaContext.metsValue || 0,
+          sleepHours: lunaContext.sleepHours || 0,
+          mainConcerns: lunaContext.mainConcerns || [],
+          goal: lunaContext.goal || ''
+        };
+
+        await window.saveLunaConversation(
+          "こんにちは。今日の状況に合わせて、最初の声かけをしてください。",
+          answer,
+          context
+        );
+      }
+
       return answer;
 
     } catch (error) {
