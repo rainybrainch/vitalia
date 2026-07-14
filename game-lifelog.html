@@ -977,23 +977,42 @@
                 <div class="form-group">
                     <label>運動</label>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                        <button type="button" class="mood-btn" data-mets="3.5" style="flex: 0 1 auto; padding: 8px 12px;">🚶 ウォーキング</button>
-                        <button type="button" class="mood-btn" data-mets="7.0" style="flex: 0 1 auto; padding: 8px 12px;">🏃 ジョギング</button>
-                        <button type="button" class="mood-btn" data-mets="8.0" style="flex: 0 1 auto; padding: 8px 12px;">🚴 サイクリング</button>
-                        <button type="button" class="mood-btn" data-mets="8.0" style="flex: 0 1 auto; padding: 8px 12px;">🏊 スイミング</button>
+                        <button type="button" class="mood-btn mets-btn" data-mets="3.5" data-label="軽い" style="flex: 0 1 auto; padding: 8px 12px;">🚶 ウォーキング (3.5)</button>
+                        <button type="button" class="mood-btn mets-btn" data-mets="7.0" data-label="普通" style="flex: 0 1 auto; padding: 8px 12px;">🏃 ジョギング (7.0)</button>
+                        <button type="button" class="mood-btn mets-btn" data-mets="8.0" data-label="激しい" style="flex: 0 1 auto; padding: 8px 12px;">🚴 サイクリング (8.0)</button>
+                        <button type="button" class="mood-btn mets-btn" data-mets="8.0" data-label="激しい" style="flex: 0 1 auto; padding: 8px 12px;">🏊 スイミング (8.0)</button>
                     </div>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <label style="min-width: 60px; margin: 0;">METs値:</label>
-                        <input type="number" id="exercise-input" name="exercise" placeholder="0" min="0" style="flex: 1;" step="0.1">
-                        <select id="exercise-select" name="exercise_type" style="padding: 8px; border-radius: 8px; border: 1px solid rgba(201, 168, 76, .18); background: rgba(255, 255, 255, .05); color: var(--text);">
-                            <option value="">選択</option>
-                            <option value="walking">ウォーキング</option>
-                            <option value="jogging">ジョギング</option>
-                            <option value="cycling">サイクリング</option>
-                            <option value="swimming">スイミング</option>
-                            <option value="sports">スポーツ</option>
-                            <option value="other">その他</option>
-                        </select>
+
+                    <!-- METs値 -->
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                        <label style="min-width: 70px; margin: 0;">METs値:</label>
+                        <input type="number" id="exercise-mets" name="mets" placeholder="0" min="0" max="10" step="0.1" style="flex: 1;" readonly>
+                        <span id="exercise-intensity-label" style="font-size: 0.8rem; color: var(--muted); min-width: 50px;"></span>
+                    </div>
+
+                    <!-- 運動時間 -->
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                        <label style="min-width: 70px; margin: 0;">時間(分):</label>
+                        <input type="number" id="exercise-minutes" name="minutes" placeholder="0" min="0" max="480" step="1" style="flex: 1;" disabled>
+                    </div>
+
+                    <!-- 体重 -->
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                        <label style="min-width: 70px; margin: 0;">体重(kg):</label>
+                        <input type="number" id="exercise-weight" name="weight" placeholder="60" min="20" max="200" step="0.1" style="flex: 1;" disabled>
+                    </div>
+
+                    <!-- 消費カロリー表示 -->
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                        <label style="min-width: 70px; margin: 0;">消費量(kcal):</label>
+                        <div style="flex: 1; padding: 10px 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(201, 168, 76, .18); border-radius: 10px; color: var(--gold2); font-weight: 700;">
+                            <span id="exercise-calories">0</span> kcal
+                        </div>
+                    </div>
+
+                    <!-- 備考 -->
+                    <div style="margin-top: 10px;">
+                        <input type="text" id="exercise-note" name="note" placeholder="運動についての備考（オプション）" style="width: 100%; padding: 10px 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(201, 168, 76, .18); border-radius: 10px; color: var(--text);">
                     </div>
                 </div>
 
@@ -1277,8 +1296,12 @@
                 const formData = {
                     mood: moodBtn?.dataset.mood || null,
                     condition: conditionBtn?.dataset.condition || null,
-                    exercise: parseFloat(document.getElementById('exercise-input')?.value || 0),
-                    exercise_type: document.getElementById('exercise-select')?.value || '',
+                    exercise_mets: parseFloat(document.getElementById('exercise-mets')?.value || 0),
+                    exercise_minutes: parseFloat(document.getElementById('exercise-minutes')?.value || 0),
+                    exercise_weight: parseFloat(document.getElementById('exercise-weight')?.value || 0),
+                    exercise_calories: parseFloat(document.getElementById('exercise-calories')?.textContent || 0),
+                    exercise_intensity: document.getElementById('exercise-intensity-label')?.textContent || '',
+                    exercise_note: document.getElementById('exercise-note')?.value || '',
                     food: document.getElementById('food-input')?.value || '',
                     sleep: parseFloat(document.getElementById('sleep-input')?.value || 0),
                     sleep_quality: document.getElementById('sleep-quality-select')?.value || '',
@@ -1308,9 +1331,12 @@
                         mood: formData.mood,
                         condition: formData.condition,
                         exercise: {
-                            minutes: formData.exercise,
-                            type: formData.exercise_type,
-                            note: ''
+                            metsValue: formData.exercise_mets || null,
+                            exerciseMinutes: formData.exercise_minutes || 0,
+                            bodyWeightKg: formData.exercise_weight || null,
+                            caloriesBurned: formData.exercise_calories || null,
+                            exerciseIntensityLabel: formData.exercise_intensity || '',
+                            note: formData.exercise_note || ''
                         },
                         food: {
                             note: formData.food
@@ -1412,30 +1438,61 @@
             });
 
             // ===== METs ボタンのイベントリスナー =====
-            document.querySelectorAll('[data-mets]').forEach(btn => {
+            document.querySelectorAll('.mets-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const metsValue = btn.dataset.mets;
-                    const exerciseInput = document.getElementById('exercise-input');
-                    const exerciseSelect = document.getElementById('exercise-select');
 
-                    if (exerciseInput) {
-                        exerciseInput.value = metsValue;
-                    }
+                    const metsValue = parseFloat(btn.dataset.mets);
+                    const intensityLabel = btn.dataset.label || '';
 
-                    // セレクト値を同期
-                    const exerciseTypeMap = {
-                        '3.5': 'walking',
-                        '7.0': 'jogging',
-                        '8.0': 'cycling' // または swimming
-                    };
-                    if (exerciseSelect && exerciseTypeMap[metsValue]) {
-                        exerciseSelect.value = exerciseTypeMap[metsValue];
-                    }
+                    // 既存のアクティブボタンから active クラスを削除
+                    document.querySelectorAll('.mets-btn').forEach(b => b.classList.remove('active'));
+
+                    // 現在クリックされたボタンに active クラスを追加
+                    btn.classList.add('active');
+
+                    // METs値入力フィールドを更新（readonly なので JavaScript で操作）
+                    document.getElementById('exercise-mets').value = metsValue;
+                    document.getElementById('exercise-intensity-label').textContent = intensityLabel;
+
+                    // 時間・体重入力フィールドを有効化
+                    document.getElementById('exercise-minutes').disabled = false;
+                    document.getElementById('exercise-weight').disabled = false;
+
+                    // 消費カロリーを再計算
+                    calculateCalories();
 
                     console.log(`[METs] Selected: ${metsValue} (${btn.textContent})`);
                 });
             });
+
+            // ===== 消費カロリー計算関数 =====
+            window.calculateCalories = function() {
+                const metsInput = document.getElementById('exercise-mets');
+                const minutesInput = document.getElementById('exercise-minutes');
+                const weightInput = document.getElementById('exercise-weight');
+                const caloriesDisplay = document.getElementById('exercise-calories');
+
+                const mets = parseFloat(metsInput.value) || 0;
+                const minutes = parseFloat(minutesInput.value) || 0;
+                const weight = parseFloat(weightInput.value) || 0;
+
+                // calculateCaloriesBurned は diaryManager メソッド
+                if (window.diaryManager && mets && minutes && weight) {
+                    const calories = window.diaryManager.calculateCaloriesBurned(mets, weight, minutes);
+                    if (calories !== null) {
+                        caloriesDisplay.textContent = calories.toFixed(1);
+                    } else {
+                        caloriesDisplay.textContent = '0';
+                    }
+                } else {
+                    caloriesDisplay.textContent = '0';
+                }
+            };
+
+            // 運動時間と体重の入力に対するリアルタイム計算
+            document.getElementById('exercise-minutes').addEventListener('input', window.calculateCalories);
+            document.getElementById('exercise-weight').addEventListener('input', window.calculateCalories);
 
             // ===== フォーム送信イベント =====
             const recorderForm = document.getElementById('recorder-form');
@@ -1544,6 +1601,107 @@
             document.getElementById('luna-greeting').textContent = greeting;
         }
 
+        /**
+         * Firestore からユーザープロフィール取得（Luna AI 個別化用）
+         *
+         * 取得項目:
+         * - UID（ユーザー分離の証拠）
+         * - displayName / participantId
+         * - インタビューデータ（GROW情報）
+         * - 本日の dailyJournal（気分・体調・運動・睡眠）
+         */
+        async function loadUserProfileForLuna() {
+            try {
+                const currentUser = window.vitaliaCurrentUser;
+                if (!currentUser || !currentUser.uid) {
+                    console.warn('[Luna] No current user for profile loading');
+                    return null;
+                }
+
+                const uid = currentUser.uid;
+                console.log(`[Luna] Loading profile for uid: ${uid}`);
+
+                // Firestore から user ドキュメント取得
+                const userRef = window.doc(window.vitaliaDb, `users/${uid}`);
+                const userSnap = await window.getDoc(userRef);
+
+                if (!userSnap.exists()) {
+                    console.warn(`[Luna] User document not found: ${uid}`);
+                    return null;
+                }
+
+                const userData = userSnap.data();
+                console.log('[Luna] User data loaded:', userData.participantId || 'anonymous');
+
+                // インタビューセッション取得
+                let interviewData = {};
+                const activeSessionId = userData.activeInterviewSessionId;
+                if (activeSessionId) {
+                    const sessionRef = window.doc(window.vitaliaDb, `users/${uid}/interviewSessions/${activeSessionId}`);
+                    const sessionSnap = await window.getDoc(sessionRef);
+                    if (sessionSnap.exists()) {
+                        interviewData = sessionSnap.data().answers || {};
+                        console.log('[Luna] Interview data loaded:', Object.keys(interviewData).length, 'answers');
+                    }
+                }
+
+                // 本日の dailyJournal 取得
+                const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+                let todayJournal = {};
+                try {
+                    const dailyRef = window.doc(window.vitaliaDb, `users/${uid}/dailyJournals/${today}`);
+                    const dailySnap = await window.getDoc(dailyRef);
+                    if (dailySnap.exists()) {
+                        todayJournal = dailySnap.data().journal || {};
+                        console.log('[Luna] Today journal loaded');
+                    }
+                } catch (err) {
+                    console.log('[Luna] No journal for today');
+                }
+
+                // プロフィール要約作成
+                const userProfile = {
+                    uid: uid,  // UID を記録（ユーザー分離の証拠）
+                    participantId: userData.participantId || 'anonymous',
+                    displayName: userData.displayName || 'ユーザー',
+
+                    // インタビュー情報から抽出
+                    mainHealthGoal: interviewData.step5_target_behavior || '目標未設定',
+                    growGoal: interviewData.step6_grow_goal || '不明',
+                    growWill: interviewData.step6_grow_will || '不明',
+                    growReality: interviewData.step6_grow_reality || '不明',
+                    growOptions: interviewData.step6_grow_options || '不明',
+
+                    // 本日のデータ
+                    todayMood: todayJournal.mood || '未記録',
+                    todayCondition: todayJournal.condition || '未記録',
+                    todayExercise: todayJournal.exercise?.metsValue
+                        ? `${todayJournal.exercise.metsValue} METs (${todayJournal.exercise.exerciseMinutes}分)`
+                        : '未記録',
+                    todaySleep: todayJournal.sleep?.hours
+                        ? `${todayJournal.sleep.hours}時間`
+                        : '未記録',
+                    todayFood: todayJournal.food || '未記録',
+
+                    // メタデータ
+                    loadedAt: new Date().toISOString()
+                };
+
+                console.log('[Luna] User profile created:', {
+                    uid: userProfile.uid,
+                    displayName: userProfile.displayName,
+                    mainHealthGoal: userProfile.mainHealthGoal,
+                    todayMood: userProfile.todayMood,
+                    todayExercise: userProfile.todayExercise
+                });
+
+                return userProfile;
+            } catch (error) {
+                console.error('[Luna] Error loading user profile:', error.message);
+                return null;
+            }
+        }
+
         async function showApp() {
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('login-screen').style.display = 'none';
@@ -1621,6 +1779,33 @@
                     }
                 }, 500);
             }
+
+            // ⭐ Luna AI 個別化: ユーザープロフィール読み込み
+            (async () => {
+                console.log('[Luna] Loading user profile for AI personalization');
+                const userProfile = await loadUserProfileForLuna();
+
+                if (userProfile && window.AIProvider) {
+                    try {
+                        const aiProvider = new window.AIProvider();
+                        aiProvider.setUserProfile(userProfile);
+                        console.log('[Luna] User profile set for AI:', userProfile.displayName);
+
+                        // グローバル保存（Luna チャット画面での使用用）
+                        window.currentUserProfile = userProfile;
+                    } catch (err) {
+                        console.error('[Luna] Failed to initialize AIProvider:', err.message);
+                    }
+                } else if (!userProfile) {
+                    console.warn('[Luna] Profile loading failed, using default');
+                    // デフォルトプロフィール（フォールバック）
+                    window.currentUserProfile = {
+                        displayName: '名前なし',
+                        mainHealthGoal: '未設定',
+                        uid: currentUser?.uid || 'unknown'
+                    };
+                }
+            })();
 
             console.log('[App] アプリ表示');
         }

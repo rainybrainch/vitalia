@@ -1,0 +1,27 @@
+{
+  "passed": [
+    "data-manager.js",
+    "dify-api.js",
+    "firebase-api.js",
+    "game-loop.js",
+    "game-state.js",
+    "luna-context-generator.js",
+    "luna-context-test.js",
+    "luna-expressions.js",
+    "profile-generator.js",
+    "questionnaire.js",
+    "weekly-profile-generator.js",
+    "weekly-questionnaire.js"
+  ],
+  "failed": [],
+  "warnings": [
+    {
+      "file": "firebase-api.js",
+      "message": "console.log が 12 個存在（本番環境で削除推奨）"
+    },
+    {
+      "file": "luna-context-test.js",
+      "message": "console.log が 25 個存在（本番環境で削除推奨）"
+    }
+  ]
+}

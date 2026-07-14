@@ -1,15 +1,10 @@
 // Dify API連携（Workflow API形式）
-
-// 【開発用】デフォルト Dify API キー
-// ⚠️ 本番環境では削除し、localStorage から取得してください
-// ⚠️ 実際の API キーを以下に入力してください
-const DEV_DIFY_API_KEY = "app-LwLhOxa2KI0mdDs9WjAjHzWk";  // Dify の API キーを入力
+// ⚠️ API キー管理：バックエンド経由（api/dify.js）
 
 class DifyAPI {
   constructor() {
-    // localStorage がなければ DEV_DIFY_API_KEY を使用（開発環境用）
-    this.apiKey = localStorage.getItem('dify_api_key') || DEV_DIFY_API_KEY;
-    this.endpoint = 'https://api.dify.ai/v1/workflows/run';
+    // API キーはサーバー側から取得（フロントエンドに公開しない）
+    this.backendEndpoint = '/api/dify';
     this.timeout = 30000; // 30秒
   }
 
@@ -108,49 +103,32 @@ class DifyAPI {
   }
 
   /**
-   * Difyとの会話（チャット）
+   * Difyとの会話（チャット）- バックエンド経由
    * @param {String} message - ユーザーメッセージ
    */
   async chat(message) {
-    if (!this.apiKey) {
-      console.warn('Dify API キーが設定されていません');
-      return;
-    }
-
     try {
       const profile = gameState.userProfile;
       const summary = profileGenerator.generateSummary(profile);
       const systemPrompt = profileGenerator.generateDifySystemPrompt(profile, summary);
 
       const payload = {
-        inputs: {
-          query: message,
-          profile_context: summary
-        },
-        response_mode: 'blocking',
-        user: profile.id,
-        conversation_id: this.userSession || ''
+        message: message,
+        profile_context: summary,
+        userId: profile.id,
+        conversationId: this.userSession || ''
       };
 
-      // ========== デバッグ: fetch パラメータを詳細ログ出力 ==========
-      const fetchUrl = this.endpoint;  // Workflow API を使用
-      const fetchMethod = 'POST';
-      const fetchHeaders = {
-        'Authorization': `Bearer ${this.apiKey.substring(0, 20)}...${this.apiKey.substring(this.apiKey.length - 10)}`,
-        'Content-Type': 'application/json'
-      };
+      console.log('[Dify] Chat request via backend:', {
+        userId: profile.id,
+        message: message.substring(0, 50) + '...'
+      });
 
-      console.log('[Dify-HTTP] ========== チャットリクエスト詳細 ==========');
-      console.log('[Dify-HTTP] URL:', fetchUrl);
-      console.log('[Dify-HTTP] Method:', fetchMethod);
-      console.log('[Dify-HTTP] Headers:', fetchHeaders);
-      console.log('[Dify-HTTP] Body:', JSON.stringify(payload, null, 2));
-      console.log('[Dify-HTTP] ================================');
-
-      const response = await fetch(this.endpoint, {
+      const response = await fetch(this.backendEndpoint, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json'
+        },
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(payload)

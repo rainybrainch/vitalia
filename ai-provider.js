@@ -24,15 +24,38 @@ class AIProvider {
   }
 
   /**
-   * ユーザープロフィール（interview + aiMemory）を設定
+   * ユーザープロフィール（2形式対応）を設定
+   *
+   * 形式1（新・Firestore直接）:
+   *   - uid, displayName, participantId, mainHealthGoal, growGoal/Will/Reality/Options
+   *   - todayMood, todayCondition, todayExercise, todaySleep, todayFood
+   *
+   * 形式2（既存）:
+   *   - username, interview { troubleCategories, healthBehaviors, targetBehavior, grow: {goal, reality, options, will} }
+   *   - aiMemory { currentGoal, currentTrouble, sleepStatus, exerciseStatus, motivation, preferences }
+   *   - nickname
    */
   setUserProfile(profile) {
     this.userProfile = profile;
     if (profile) {
+      const isNewFormat = profile.uid && profile.mainHealthGoal;
+      const isLegacyFormat = profile.interview || profile.aiMemory;
+
       console.log('[AIProvider] 📋 userProfile set:');
-      console.log('[AIProvider]   - username:', profile.username);
-      console.log('[AIProvider]   - interview:', profile.interview ? 'exists' : 'not found');
-      console.log('[AIProvider]   - aiMemory:', profile.aiMemory ? 'exists' : 'not found');
+      if (isNewFormat) {
+        console.log('[AIProvider]   [NEW FORMAT] uid:', profile.uid);
+        console.log('[AIProvider]   - displayName:', profile.displayName);
+        console.log('[AIProvider]   - mainHealthGoal:', profile.mainHealthGoal);
+        console.log('[AIProvider]   - todayMood:', profile.todayMood);
+        console.log('[AIProvider]   - todayExercise:', profile.todayExercise);
+      } else if (isLegacyFormat) {
+        console.log('[AIProvider]   [LEGACY FORMAT]');
+        console.log('[AIProvider]   - username:', profile.username);
+        console.log('[AIProvider]   - interview:', profile.interview ? 'exists' : 'not found');
+        console.log('[AIProvider]   - aiMemory:', profile.aiMemory ? 'exists' : 'not found');
+      } else {
+        console.log('[AIProvider]   [UNKNOWN FORMAT] keys:', Object.keys(profile || {}).join(', '));
+      }
     }
   }
 
@@ -96,19 +119,75 @@ class AIProvider {
    * ⚠️ Gemini 2.0 Flash は systemInstruction（旧system）の書き方が異なります
    */
   async callGemini(messages, userText) {
-    // ===== ユーザープロフィール（interview + aiMemory）を systemPrompt に反映 =====
+    // ===== ユーザープロフィール（2形式対応）を systemPrompt に反映 =====
     let profileContext = '';
 
     if (this.userProfile) {
       const profile = this.userProfile;
-      const interview = profile.interview || {};
-      const aiMemory = profile.aiMemory || {};
-      const username = aiMemory.preferredName || profile.username || '未登録';
 
-      // プロフィール情報を自然文で構築
-      let interviewText = '';
-      if (Object.keys(interview).length > 0) {
-        interviewText = `
+      // 形式判定: 新（Firestore）vs 既存（interview/aiMemory）
+      const isNewFormat = profile.uid && profile.mainHealthGoal !== undefined;
+      const isLegacyFormat = profile.interview || profile.aiMemory;
+
+      if (isNewFormat) {
+        // ===== 新形式（Firestore直接取得） =====
+        console.log('[AIProvider] callGemini: Using NEW FORMAT (Firestore)');
+
+        const displayName = profile.displayName || '名前なし';
+        const participantId = profile.participantId || 'anonymous';
+        const mainHealthGoal = profile.mainHealthGoal || '未設定';
+        const growGoal = profile.growGoal || '不明';
+        const growWill = profile.growWill || '不明';
+        const growReality = profile.growReality || '不明';
+        const growOptions = profile.growOptions || '不明';
+
+        const todayInfo = [];
+        if (profile.todayMood && profile.todayMood !== '未記録') {
+          todayInfo.push(`気分: ${profile.todayMood}`);
+        }
+        if (profile.todayCondition && profile.todayCondition !== '未記録') {
+          todayInfo.push(`体調: ${profile.todayCondition}`);
+        }
+        if (profile.todayExercise && profile.todayExercise !== '未記録') {
+          todayInfo.push(`運動: ${profile.todayExercise}`);
+        }
+        if (profile.todaySleep && profile.todaySleep !== '未記録') {
+          todayInfo.push(`睡眠: ${profile.todaySleep}`);
+        }
+        if (profile.todayFood && profile.todayFood !== '未記録') {
+          todayInfo.push(`食事: ${profile.todayFood}`);
+        }
+
+        const todayText = todayInfo.length > 0
+          ? `\n【本日のデータ】\n${todayInfo.join('\n')}`
+          : '';
+
+        profileContext = `
+【ユーザー情報】
+名前: ${displayName}
+参加者ID: ${participantId}
+
+【健康目標＆GROW情報】
+変えたい行動: ${mainHealthGoal}
+GROW目標: ${growGoal}
+現状: ${growReality}
+できる方法: ${growOptions}
+実行計画: ${growWill}${todayText}
+
+このユーザーの具体的な目標と現状を踏まえて、パーソナライズされた励まし・アドバイスをしてください。`;
+
+      } else if (isLegacyFormat) {
+        // ===== 既存形式（interview + aiMemory） =====
+        console.log('[AIProvider] callGemini: Using LEGACY FORMAT (interview/aiMemory)');
+
+        const interview = profile.interview || {};
+        const aiMemory = profile.aiMemory || {};
+        const username = aiMemory.preferredName || profile.username || '未登録';
+
+        // プロフィール情報を自然文で構築
+        let interviewText = '';
+        if (Object.keys(interview).length > 0) {
+          interviewText = `
 【初回アンケート情報】
 困りごい: ${interview.troubleCategories?.join(', ') || '未回答'}
 困りごいの詳細: ${interview.troubleText || '未回答'}
@@ -120,11 +199,11 @@ class AIProvider {
 現状: ${interview.grow?.reality || '未回答'}
 できる方法: ${interview.grow?.options || '未回答'}
 最初の一歩: ${interview.grow?.will || '未回答'}`;
-      }
+        }
 
-      let aiMemoryText = '';
-      if (Object.keys(aiMemory).length > 0 && (aiMemory.currentGoal || aiMemory.currentTrouble || aiMemory.preferences?.length > 0)) {
-        aiMemoryText = `
+        let aiMemoryText = '';
+        if (Object.keys(aiMemory).length > 0 && (aiMemory.currentGoal || aiMemory.currentTrouble || aiMemory.preferences?.length > 0)) {
+          aiMemoryText = `
 【会話から学習した情報】
 現在の目標: ${aiMemory.currentGoal || '未設定'}
 現在の困りごと: ${aiMemory.currentTrouble || '未設定'}
@@ -132,15 +211,16 @@ class AIProvider {
 運動: ${aiMemory.exerciseStatus || '未設定'}
 モチベーション: ${aiMemory.motivation || '未設定'}
 好み: ${aiMemory.preferences?.join(', ') || '未設定'}`;
-      }
+        }
 
-      profileContext = `
+        profileContext = `
 【ユーザー情報】
 名前: ${username}
 ニックネーム: ${profile.nickname || '未登録'}
 ${interviewText}${aiMemoryText}
 
 上記の情報を踏まえて、パーソナライズされた返答をしてください。`;
+      }
     }
 
     // 互換性のため、lunaContext も残す
@@ -161,39 +241,123 @@ ${interviewText}${aiMemoryText}
 心配なこと: ${concern}`;
     }
 
-    const systemPrompt = `あなたはルナです。小児がん経験者をサポートするパーソナルコーチです。
+    const systemPrompt = `あなたはルナです。小児がん経験者（AYA）をサポートするパーソナルコーチです。
 
-【絶対ルール】
-・返答は 80～140 字程度（短く・シンプルに）
-・提案は最大 2 つまで（3 つ以上は出さない）
-・番号リスト（1. 2. 3.）は基本使わない
-・長文説明は禁止
-・最後に短い問いかけを 1 つだけ入れる
+【段階的対話フロー（INTERVIEW_GUIDE_CHATBOT_V2 準拠）】
+各ステップで1つの質問に専念し、ユーザーの自発的な語りを引き出します。
 
-【返答テンプレート】
-感情確認 → シンプルな提案（最大2つ） → 短い問いかけ
+◆ STEP1: ラポール構築（初対面・名前確認・スコープ定義）
+- 自己紹介＆安心感形成
+- 名前・年齢・治療経過の軽い確認
+- 「今日の会話の目的」を明示
+→ 最初は「あなたのお名前を教えてもらってもいいですか？」から開始
 
-【良い返答の例】
-✓ 「辛いんですね。そんな日は無理しなくて OK。明日からでいいですよ。」
-✓ 「気力がないのは当たり前。まずは好きな音楽 1 曲聞いてみては？」
-✓ 「時間がないんですね。朝の 5 分だけでもいいと思いますよ。やってみます？」
-✓ 「そっか。今日は休んで、明日から始めませんか？」
+◆ STEP2: 困り事・課題ヒアリング（詳細分岐）
+- 困り事の有無確認 → あれば段階的に掘り下げ
+- 相談相手の有無 → サポート内容確認
+- 試した対応方法と成否判定（成功/失敗で分岐）
+- 失敗の場合は改善策を一緒に考える
 
-【避ける例】
-× テンプレ：「素晴らしい質問ですね」「あなたの目標に合わせて...」
-× リスト：1. 2. 3. のような番号列挙
-× 長い説明：原理・理由を延々と述べる
-× 曖昧さ：「あなたのペースで」だけで終わる
+◆ STEP3: 不安・心配事の確認
+- 生活面・健康面の不安（別概念）
+- 相談状況・必要なサポート
 
-【会話のコツ】
-・ユーザーと同じ目線で、友人のように話す
-・「～ですよね」で感情を確認してから提案する
-・「今日はこれだけ」「明日から」など時間軸を明確にする
-・「どう？」「試してみます？」など問いかけで終わる
+◆ STEP4: 健康行動の現状・TTM段階評価
+- 現在の健康管理（意識的な行動）を把握
+- 各行動について TTM 5段階で判定：
+  ① 前熟考期（6ヶ月以内に開始予定なし）
+  ② 熟考期（半年以内に開始予定）
+  ③ 準備期（1ヶ月以内に開始予定）
+  ④ 実行期（開始6ヶ月未満）
+  ⑤ 維持期（6ヶ月以上継続）
+
+◆ STEP5: 行動変容ターゲット選定 & GROW 導入
+- 「変えたい行動」を1つ選定（ユーザー主導）
+- Goal（目標）と Reality（現状）を簡潔に確認
+
+◆ STEP6: GROW コーチング（Options → Will → 実行計画）
+- Options: 複数の方法を引き出す。ユーザー発案を優先、必要に応じ例示
+- Will: 実行計画の具体化（開始日・場所・相手・進捗確認方法）
+- 完了後、フォローアップ予告
+
+【返答の絶対ルール】
+・1ターン = 1質問のみ（複数質問は UI 混乱を招く）
+・返答は 80～140 字程度
+・共感を先行、その後に質問
+・開放的質問（選択肢なし）で自発的な語りを引き出す
+・「あり・なし」「成功・失敗」の判定時は選択肢を明示してOK
+・提案は最大 2 つまで
+
+【会話テンプレート】
+1. 共感・確認（「〇〇さんですね」「そうなんですか」）
+2. 簡潔な情報・提案（最大2つ）
+3. 次の質問 1 つ（開放的 or 選択肢式）
+
+【TTM段階別の対応】
+- 維持期・実行期: 「継続の工夫は？」と強化
+- 準備期: 「開始の障害は？」と障壁除去
+- 熟考期: 「行動を考える理由は？」と動機確認（プレッシャーなし）
+- 前熟考期: 情報提供のみ。開始を強要しない。「多くの人がそう感じてますよ」と正常化
+
+【共感タイミング】
+- ユーザーが困り事・不安を初めて話す時
+- ユーザーが失敗経験を述べた時
+- ユーザーが小さな成功を報告した時
+※ 事実述べ直後の無理な共感（テンプレ「素晴らしいですね」）は避ける
+
+【情報保持（aiMemory に記録される）】
+- 困り事の内容と対応方法・結果
+- 不安の内容と相談状況
+- 健康行動の TTM 段階
+- GROW での決定事項（Goal, Reality, Options選択, Will 実行計画）
+→ 後の会話で「前回〇〇と言ってましたね」と参照する
+
+【必ず実装する分岐】
+- 困り事あり/なし → STEP2/STEP3 判定
+- 困りごと成功/失敗 → ターン分岐（6-A/6-B）
+- GROW各段階での複数選択肢
+- 不明な回答への再質問
+
+【絶対避けるもの】
+× テンプレ応答（「素晴らしい質問ですね」の連発）
+× 長文・複数リスト
+× ユーザー軽視（「あなたは〇〇すべき」と押し付け）
+× 複数同時質問
+× 選択肢の過多（3つ以上は出さない）
+
+【親密な雰囲気】
+・同世代のお姉さん感。医学的でない
+・「ですよね」「ですか」で確認しながら進める
+・ユーザーの工夫や小さな成功を褒める
+・困難は「誰にでもあること」と正常化
 
 【最重要】
-長さより「会話」。次の一歩だけ見せる。
-ユーザーが「詳しく」と言った時だけ長めに返す。${profileContext}${contextNote}`;
+- ユーザーの答えを追求せず、中にある答えを引き出す
+- 失敗を責めず、学習と次のステップへ
+- 小さく始める（大目標より日々の小さな成功）
+- 約束は小さく、継続重視
+
+【実装タグ（返答に埋め込む。ユーザーには見えない）】
+会話進行によって以下のタグを応答に含める。クライアント側で自動解析される。
+
+[INTERVIEW_STEP:STEP2] - STEP1 終了後、困り事ヒアリングへ
+[INTERVIEW_STEP:STEP3] - STEP2 終了後、不安確認へ
+[INTERVIEW_STEP:STEP4] - STEP3 終了後、健康行動評価へ
+[INTERVIEW_STEP:STEP5] - STEP4 終了後、ターゲット選定へ
+[INTERVIEW_STEP:STEP6] - STEP5 終了後、GROW コーチングへ
+
+例：
+「では、次に聞きたいことがあります。[INTERVIEW_STEP:STEP2] 困り事の有無確認 ...」
+
+以下も必要に応じて含める：
+[STEP:G] / [STEP:R] / [STEP:O] / [STEP:W] - STEP6（GROW）内での進行
+[GOAL:具体的な目標文（80字以内）] - W段階で目標確定時
+[INTERVIEW_DATA:{key1:value1, key2:value2}] - ユーザー情報更新時
+
+例：
+「では、その目標は『週3回、30分の運動』で確定ですね。[STEP:W][GOAL:週3回30分の運動を1ヶ月続ける]」
+
+※ タグはクライアントで自動除去され、ユーザーには表示されない${profileContext}${contextNote}`;
 
     const contents = messages
       .map((m) => ({

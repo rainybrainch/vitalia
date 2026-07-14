@@ -1,0 +1,188 @@
+<!-- 日記入力画面 -->
+<div id="diary-screen" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #f5e6d3, #e8d4c0); z-index: 1000; overflow-y: auto;">
+
+  <!-- ヘッダー -->
+  <div style="position: sticky; top: 0; background: white; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1001;">
+    <button id="diary-back-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 5px;">←</button>
+    <h2 id="diary-title" style="flex-grow: 1; margin: 0; font-size: 20px; color: #333;">今日を記録する</h2>
+    <button id="diary-save-btn" style="background: linear-gradient(135deg, #8B4513, #A0522D); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold;">保存</button>
+  </div>
+
+  <!-- コンテンツ -->
+  <div style="max-width: 600px; width: 100%; margin: 0 auto; padding: 20px;">
+
+    <!-- 日付表示 -->
+    <div style="text-align: center; margin-bottom: 30px;">
+      <p id="diary-date-display" style="font-size: 16px; color: #666; margin: 0;">2026年7月14日</p>
+    </div>
+
+    <!-- 日記フォーム -->
+    <form id="diary-form" style="display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- 気分選択 -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 10px;">気分</label>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <button type="button" class="mood-btn" data-mood="楽しい" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">😊 楽しい</button>
+          <button type="button" class="mood-btn" data-mood="普通" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">😐 普通</button>
+          <button type="button" class="mood-btn" data-mood="疲れた" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">😴 疲れた</button>
+          <button type="button" class="mood-btn" data-mood="落ち込んだ" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">😞 落ち込んだ</button>
+          <button type="button" class="mood-btn" data-mood="不安" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">😰 不安</button>
+          <button type="button" class="mood-btn" data-mood="その他" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">🤔 その他</button>
+        </div>
+        <input type="hidden" id="diary-mood-input" name="mood" value="">
+      </div>
+
+      <!-- 体調選択 -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 10px;">体調</label>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <button type="button" class="condition-btn" data-condition="良好" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">💪 良好</button>
+          <button type="button" class="condition-btn" data-condition="普通" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">👍 普通</button>
+          <button type="button" class="condition-btn" data-condition="疲労" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">⚠️ 疲労</button>
+          <button type="button" class="condition-btn" data-condition="不調" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s;">🤒 不調</button>
+          <button type="button" class="condition-btn" data-condition="その他" colspan="2" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s; grid-column: span 2;">❓ その他</button>
+        </div>
+        <input type="hidden" id="diary-condition-input" name="condition" value="">
+      </div>
+
+      <!-- 今日の出来事 -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 8px;">今日の出来事</label>
+        <textarea id="diary-events" name="events" placeholder="今日あったことを記入..." style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+      </div>
+
+      <!-- 今日できたこと -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 8px;">今日できたこと</label>
+        <textarea id="diary-achievements" name="achievements" placeholder="小さなことでもいいです..." style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+      </div>
+
+      <!-- 困ったこと -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 8px;">困ったこと</label>
+        <textarea id="diary-difficulties" name="difficulties" placeholder="困ったことがあれば記入..." style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+      </div>
+
+      <!-- 明日やりたいこと -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 8px;">明日やりたいこと</label>
+        <textarea id="diary-tomorrow" name="tomorrow" placeholder="明日へ向けて..." style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+      </div>
+
+      <!-- 自由記述 -->
+      <div>
+        <label style="display: block; font-weight: bold; color: #333; margin-bottom: 8px;">自由記述</label>
+        <textarea id="diary-freetext" name="freeText" placeholder="その他、自由に記入..." style="width: 100%; min-height: 100px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+      </div>
+
+      <!-- ボタン群 -->
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" id="diary-save-btn-form" style="flex-grow: 1; background: linear-gradient(135deg, #8B4513, #A0522D); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px;">保存する</button>
+        <button type="button" id="diary-generate-img-btn" style="flex-grow: 1; background: linear-gradient(135deg, #4169E1, #6A5ACD); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px;">画像を生成</button>
+      </div>
+
+      <!-- 生成済み画像プレビュー -->
+      <div id="diary-image-preview" style="display: none; margin-top: 20px;">
+        <p style="font-size: 14px; color: #666; margin-bottom: 10px;">📸 今日の画像</p>
+        <img id="diary-generated-image" src="" alt="生成画像" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+        <p id="diary-image-timestamp" style="font-size: 12px; color: #999; margin-top: 5px;">生成時刻: --:--</p>
+      </div>
+
+      <!-- AIコメント表示 -->
+      <div id="diary-ai-comment-container" style="display: none; background: #f0f0f0; padding: 15px; border-radius: 8px; border-left: 4px solid #8B4513; margin-top: 20px;">
+        <p style="font-size: 12px; color: #999; margin: 0 0 8px 0;">🌙 ルナからのコメント</p>
+        <p id="diary-ai-comment" style="color: #333; line-height: 1.6; margin: 0;"></p>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- 画像生成中の演出 -->
+<div id="image-generation-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center;">
+
+  <div style="background: white; padding: 40px; border-radius: 20px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+
+    <!-- ルナのアバター -->
+    <div style="font-size: 60px; margin-bottom: 20px;">🌙</div>
+
+    <!-- メッセージ -->
+    <p id="generation-message" style="font-size: 18px; color: #333; margin-bottom: 20px; font-weight: bold;">今日の記録を読み取っています...</p>
+
+    <!-- プログレスインジケータ -->
+    <div style="width: 200px; height: 4px; background: #e0e0e0; border-radius: 2px; margin: 0 auto 20px; overflow: hidden;">
+      <div id="generation-progress" style="height: 100%; background: linear-gradient(90deg, #8B4513, #A0522D); width: 0%; transition: width 0.3s;"></div>
+    </div>
+
+    <!-- キャンセルボタン -->
+    <button id="generation-cancel-btn" style="background: #ccc; border: none; color: #333; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold;">キャンセル</button>
+
+  </div>
+
+</div>
+
+<!-- カレンダー表示 -->
+<div id="calendar-screen" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #f5e6d3, #e8d4c0); z-index: 1000; overflow-y: auto;">
+
+  <!-- ヘッダー -->
+  <div style="position: sticky; top: 0; background: white; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1001;">
+    <button id="calendar-back-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 5px;">←</button>
+    <h2 id="calendar-month-display" style="flex-grow: 1; margin: 0; font-size: 20px; color: #333;">2026年7月</h2>
+    <div style="display: flex; gap: 8px;">
+      <button id="calendar-prev-btn" style="background: #f0f0f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">◀</button>
+      <button id="calendar-next-btn" style="background: #f0f0f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">▶</button>
+    </div>
+  </div>
+
+  <!-- カレンダー -->
+  <div style="max-width: 600px; width: 100%; margin: 20px auto; padding: 20px;">
+
+    <!-- 曜日ヘッダー -->
+    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 10px;">
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">日</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">月</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">火</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">水</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">木</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">金</div>
+      <div style="text-align: center; font-weight: bold; color: #666; padding: 8px;">土</div>
+    </div>
+
+    <!-- 日付グリッド -->
+    <div id="calendar-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;">
+      <!-- JavaScript で動的生成 -->
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 日記詳細表示画面 -->
+<div id="diary-detail-screen" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #f5e6d3, #e8d4c0); z-index: 1000; overflow-y: auto;">
+
+  <!-- ヘッダー -->
+  <div style="position: sticky; top: 0; background: white; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 1001;">
+    <button id="detail-back-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 5px;">←</button>
+    <h2 id="detail-title" style="flex-grow: 1; margin: 0; font-size: 20px; color: #333;">--年--月--日</h2>
+    <button id="detail-edit-btn" style="background: linear-gradient(135deg, #8B4513, #A0522D); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold;">編集</button>
+  </div>
+
+  <!-- コンテンツ -->
+  <div style="max-width: 600px; width: 100%; margin: 0 auto; padding: 20px;">
+
+    <!-- 生成画像 -->
+    <div id="detail-image-container" style="display: none; margin-bottom: 30px;">
+      <img id="detail-image" src="" alt="" style="width: 100%; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    </div>
+
+    <!-- 日記内容 -->
+    <div id="detail-content" style="background: white; padding: 20px; border-radius: 12px;">
+      <!-- JavaScript で動的生成 -->
+    </div>
+
+  </div>
+
+</div>

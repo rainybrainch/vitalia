@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ユーザーデータ保護
+    // 各ユーザーは自分のデータにのみアクセス可能（Anonymous ユーザー対応）
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId;
+
+      // 初回サーベイコレクション
+      match /initialSurvey/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+
+      // ルナ会話コレクション
+      match /lunaConversations/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+
+      // AI メモリコレクション
+      match /aiMemory/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+
+      // 日記コレクション
+      match /dailyJournals/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+
+    // 参加者マッピング（研究者管理）
+    // 管理者のみが読み書き可能 / 通常ユーザーは自分の参加ID のみ読取可能
+    match /participantMappings/{participantId} {
+      allow read, write: if request.auth.token.admin == true;
+      allow read: if request.auth.uid == resource.data.uid;
+    }
+
+    // 本番環境では、認証されていないアクセスは拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -637,6 +637,42 @@ class DiaryManager {
   }
 
   /**
+   * 消費カロリーを計算
+   * 計算式: METs × 体重kg × 運動時間h × 1.05
+   * @param {number} mets - METs値（3～10）
+   * @param {number} weightKg - 体重（kg）
+   * @param {number} durationMinutes - 運動時間（分）
+   * @returns {number|null} 消費カロリー（kcal）、無効値は null
+   */
+  calculateCaloriesBurned(mets, weightKg, durationMinutes) {
+    // 無効値チェック
+    if (mets === null || mets === undefined || weightKg === null || weightKg === undefined || durationMinutes === null || durationMinutes === undefined) {
+      return null;
+    }
+
+    // 数値型チェック
+    const metsNum = Number(mets);
+    const weightNum = Number(weightKg);
+    const durationNum = Number(durationMinutes);
+
+    if (isNaN(metsNum) || isNaN(weightNum) || isNaN(durationNum)) {
+      return null;
+    }
+
+    // 範囲チェック
+    if (metsNum <= 0 || weightNum <= 0 || durationNum < 0) {
+      return null;
+    }
+
+    // 消費カロリー = METs × 体重kg × 運動時間h × 1.05
+    const durationHours = durationNum / 60;
+    const calories = metsNum * weightNum * durationHours * 1.05;
+
+    // 小数第1位で四捨五入
+    return Math.round(calories * 10) / 10;
+  }
+
+  /**
    * 空の日記エントリを作成
    */
   createEmptyEntry() {
@@ -647,7 +683,11 @@ class DiaryManager {
         mood: '',
         condition: '',
         exercise: {
-          minutes: 0,
+          metsValue: null,           // METs値（3～10）
+          exerciseMinutes: 0,        // 運動時間（分）
+          bodyWeightKg: null,        // 体重（kg）
+          caloriesBurned: null,      // 消費カロリー（kcal）
+          exerciseIntensityLabel: '', // 「軽い」「普通」等
           note: ''
         },
         food: {

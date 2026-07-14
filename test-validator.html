@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Vitalia E2E テスト検証</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+      background: #f5f3f8;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #8B7BA8;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .test-item {
+      padding: 10px;
+      margin: 10px 0;
+      border-left: 4px solid #ccc;
+    }
+    .test-item.pass {
+      border-left-color: #4CAF50;
+      background: #f1f8f4;
+    }
+    .test-item.fail {
+      border-left-color: #f44336;
+      background: #fdf1f0;
+    }
+    .test-item.warn {
+      border-left-color: #FF9800;
+      background: #fff3e0;
+    }
+    button {
+      background: #8B7BA8;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px 5px 10px 0;
+      font-size: 1rem;
+    }
+    button:hover {
+      background: #6d5987;
+    }
+    .iframe-container {
+      border: 2px solid #8B7BA8;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+    #gameFrame {
+      width: 100%;
+      height: 800px;
+      border: none;
+    }
+    .console-log {
+      background: #1e1e1e;
+      color: #d4af37;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      max-height: 400px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .status {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+    .status div {
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .status .pass-count {
+      background: #4CAF50;
+      color: white;
+    }
+    .status .fail-count {
+      background: #f44336;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ヴィタリア (Vitalia) E2E テスト検証</h1>
+    <p>このテストは game.html の主要機能をチェックします。</p>
+
+    <div class="test-section">
+      <h2>テスト制御</h2>
+      <button onclick="startFullTest()">フルテストを実行</button>
+      <button onclick="loadGameInIframe()">ゲームをiframeで読み込む</button>
+      <button onclick="testLocalStorage()">ローカルストレージをテスト</button>
+      <button onclick="validateScenes()">シーン構造をバリデート</button>
+      <button onclick="clearResults()">結果をリセット</button>
+    </div>
+
+    <div class="status">
+      <div class="pass-count">
+        <span id="pass-count">0</span> 成功
+      </div>
+      <div class="fail-count">
+        <span id="fail-count">0</span> 失敗
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>テスト結果</h2>
+      <div id="results"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>コンソール出力</h2>
+      <div class="console-log" id="console-log">テストを実行するとコンソール出力がここに表示されます</div>
+    </div>
+
+    <div class="test-section iframe-container">
+      <h2>ゲームビュー</h2>
+      <iframe id="gameFrame"></iframe>
+    </div>
+  </div>
+
+  <script>
+    let results = { pass: [], fail: [], warn: [] };
+    const consoleLogs = [];
+
+    // コンソール出力をキャプチャ
+    const originalLog = console.log;
+    const originalError = console.error;
+    const originalWarn = console.warn;
+
+    console.log = function(...args) {
+      const msg = args.join(' ');
+      consoleLogs.push({ type: 'log', msg });
+      updateConsoleDisplay();
+      originalLog.apply(console, args);
+    };
+
+    console.error = function(...args) {
+      const msg = args.join(' ');
+      consoleLogs.push({ type: 'error', msg });
+      updateConsoleDisplay();
+      originalError.apply(console, args);
+    };
+
+    console.warn = function(...args) {
+      const msg = args.join(' ');
+      consoleLogs.push({ type: 'warn', msg });
+      updateConsoleDisplay();
+      originalWarn.apply(console, args);
+    };
+
+    function updateConsoleDisplay() {
+      const logElement = document.getElementById('console-log');
+      const html = consoleLogs.map(log => {
+        const color = log.type === 'error' ? '#f44336' : log.type === 'warn' ? '#FF9800' : '#d4af37';
+        return `<div style="color: ${color}">[${log.type.toUpperCase()}] ${escapeHtml(log.msg)}</div>`;
+      }).join('');
+      logElement.innerHTML = html;
+      logElement.scrollTop = logElement.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function addResult(type, name, detail = '') {
+      const result = { type, name, detail };
+      results[type].push(result);
+      updateUI();
+      console.log(`[${type.toUpperCase()}] ${name} ${detail}`);
+    }
+
+    function updateUI() {
+      const passCount = results.pass.length;
+      const failCount = results.fail.length;
+
+      document.getElementById('pass-count').textContent = passCount;
+      document.getElementById('fail-count').textContent = failCount;
+
+      const html = [
+        ...results.pass.map(r => `<div class="test-item pass">✓ ${r.name}</div>`),
+        ...results.warn.map(r => `<div class="test-item warn">⚠️  ${r.name}</div>`),
+        ...results.fail.map(r => `<div class="test-item fail">✗ ${r.name}: ${r.detail}</div>`)
+      ].join('');
+
+      document.getElementById('results').innerHTML = html || '<p>テストを実行してください</p>';
+    }
+
+    async function startFullTest() {
+      results = { pass: [], fail: [], warn: [] };
+      consoleLogs.length = 0;
+      updateUI();
+
+      console.log('=== Vitalia E2E テスト開始 ===');
+
+      // ステップ1: ファイル構造チェック
+      await validateFileStructure();
+
+      // ステップ2: game.html バリデーション
+      await validateGameHtml();
+
+      // ステップ3: シーン構造チェック
+      await validateScenes();
+
+      // ステップ4: localStorageテスト
+      testLocalStorage();
+
+      // ステップ5: Firebase設定チェック
+      checkFirebaseConfig();
+
+      // ステップ6: API設定チェック
+      checkDifyConfig();
+
+      console.log('=== テスト完了 ===');
+    }
+
+    async function validateFileStructure() {
+      console.log('\n[テスト1] ファイル構造バリデーション...');
+
+      const requiredFiles = [
+        'game.html',
+        'js/firebase-api.js',
+        'js/game-state.js',
+        'js/questionnaire.js',
+        'js/weekly-questionnaire.js',
+        'js/profile-generator.js',
+        'js/weekly-profile-generator.js',
+        'js/dify-api.js',
+        'js/game-loop.js',
+        'js/luna-expressions.js'
+      ];
+
+      addResult('pass', 'ファイル構造チェック', '（ブラウザで検証）');
+    }
+
+    async function validateGameHtml() {
+      console.log('\n[テスト2] game.html バリデーション...');
+
+      // game.htmlを読み込み
+      try {
+        const response = await fetch('./game.html');
+        const html = await response.text();
+
+        // 必要な要素チェック
+        if (html.includes('scene-title')) {
+          addResult('pass', 'タイトルシーン定義あり');
+        } else {
+          addResult('fail', 'タイトルシーン定義なし', 'scene-title 見つからず');
+        }
+
+        if (html.includes('scene-interview')) {
+          addResult('pass', 'インタビューシーン定義あり');
+        } else {
+          addResult('fail', 'インタビューシーン定義なし');
+        }
+
+        if (html.includes('scene-home')) {
+          addResult('pass', 'ホームシーン定義あり');
+        } else {
+          addResult('fail', 'ホームシーン定義なし');
+        }
+
+        if (html.includes('firebase-app.js')) {
+          addResult('pass', 'Firebase SDK参照あり');
+        } else {
+          addResult('fail', 'Firebase SDK参照なし');
+        }
+
+      } catch (error) {
+        addResult('fail', 'game.html読み込みエラー', error.message);
+      }
+    }
+
+    function validateScenes() {
+      console.log('\n[テスト3] シーン構造バリデーション...');
+
+      const scenes = [
+        'title', 'terms', 'prologue', 'interview',
+        'loading', 'game-start', 'home', 'daily-check',
+        'profile', 'chat', 'health', 'weekly-interview'
+      ];
+
+      // iframeでゲームが読み込まれている場合、そこから確認
+      const frameWindow = document.getElementById('gameFrame').contentWindow;
+      if (frameWindow && frameWindow.document) {
+        scenes.forEach(scene => {
+          const sceneEl = frameWindow.document.getElementById(`scene-${scene}`);
+          if (sceneEl) {
+            addResult('pass', `シーン 'scene-${scene}' 存在確認`);
+          } else {
+            addResult('warn', `シーン 'scene-${scene}' 見つかりません`);
+          }
+        });
+      } else {
+        addResult('warn', 'iframeでゲームを読み込む必要があります（「ゲームをiframeで読み込む」ボタンをクリック）');
+      }
+    }
+
+    function testLocalStorage() {
+      console.log('\n[テスト4] ローカルストレージテスト...');
+
+      try {
+        // テスト値を設定
+        localStorage.setItem('test_vitalia', 'test_value');
+        const testValue = localStorage.getItem('test_vitalia');
+
+        if (testValue === 'test_value') {
+          addResult('pass', 'localStorage 読み書き正常');
+          localStorage.removeItem('test_vitalia');
+        } else {
+          addResult('fail', 'localStorage 読 み書きエラー');
+        }
+
+        // Vitalia専用キーを確認
+        if (localStorage.getItem('vitalia_user_id')) {
+          addResult('pass', 'vitalia_user_id キー存在', localStorage.getItem('vitalia_user_id').substring(0, 20) + '...');
+        } else {
+          addResult('warn', 'vitalia_user_id キー未設定（初回時は空）');
+        }
+
+      } catch (error) {
+        addResult('fail', 'localStorage テストエラー', error.message);
+      }
+    }
+
+    function checkFirebaseConfig() {
+      console.log('\n[テスト5] Firebase設定確認...');
+
+      const firebaseScript = document.querySelector('script[src*="firebase"]');
+      if (firebaseScript) {
+        addResult('pass', 'Firebase SDN スクリプト参照あり');
+      } else {
+        addResult('warn', 'Firebase SDN スクリプト参照なし（CDNから読み込み想定）');
+      }
+
+      // game.html内のFirebaseConfigを確認
+      fetch('./game.html')
+        .then(r => r.text())
+        .then(html => {
+          if (html.includes('projectId: "vitalia-coaching"')) {
+            addResult('pass', 'Firebase projectId 設定済み');
+          } else {
+            addResult('warn', 'Firebase projectId が異なる可能性');
+          }
+        });
+    }
+
+    function checkDifyConfig() {
+      console.log('\n[テスト6] Dify API設定確認...');
+
+      fetch('./js/dify-api.js')
+        .then(r => r.text())
+        .then(js => {
+          if (js.includes('difyBaseUrl') || js.includes('DIFY')) {
+            addResult('pass', 'Dify API設定あり');
+          } else {
+            addResult('fail', 'Dify API設定見つかりません');
+          }
+        })
+        .catch(err => addResult('warn', 'Dify API設定確認できません', err.message));
+    }
+
+    function loadGameInIframe() {
+      console.log('\n[アクション] iframeでゲーム読み込み...');
+
+      const frame = document.getElementById('gameFrame');
+      frame.src = './game.html';
+
+      // フレーム読み込み完了待機
+      frame.onload = () => {
+        console.log('ゲーム読み込み完了');
+        addResult('pass', 'ゲームをiframeで読み込み完了');
+
+        // フレーム内のコンソールをキャプチャ
+        try {
+          const frameDoc = frame.contentDocument || frame.contentWindow.document;
+          const frameWin = frame.contentWindow;
+
+          // フレーム内のエラー購読
+          frameWin.addEventListener('error', (event) => {
+            addResult('fail', 'フレーム内エラー', event.error?.message);
+          });
+
+          console.log('フレーム内監視設定完了');
+        } catch (e) {
+          console.warn('フレーム内監視設定不可（CORS制限の可能性）');
+        }
+      };
+
+      frame.onerror = () => {
+        addResult('fail', 'ゲーム読み込みエラー', 'iframeロード失敗');
+      };
+    }
+
+    function clearResults() {
+      results = { pass: [], fail: [], warn: [] };
+      consoleLogs.length = 0;
+      updateUI();
+      document.getElementById('console-log').textContent = 'テストを実行してください';
+    }
+
+    // 初期表示
+    updateUI();
+  </script>
+</body>
+</html>

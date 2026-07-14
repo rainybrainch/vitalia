@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitalia - 参加者ログイン</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080b14;
+            --bg2: #0e1220;
+            --bg3: #141929;
+            --gold: #c9a84c;
+            --gold2: #f0d48a;
+            --silver: #aabcd8;
+            --text: #d4dcf0;
+            --muted: #6070a0;
+            --green: #4ec98a;
+            --purple: #9c72e0;
+            --red: #e05c5c;
+            --orange: #e08a3c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* 星空背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(1px 1px at 8% 15%, rgba(255, 255, 255, .7) 0%, transparent 100%),
+                radial-gradient(1px 1px at 25% 5%, rgba(255, 255, 255, .5) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 47% 28%, rgba(255, 255, 255, .6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 70% 10%, rgba(255, 255, 255, .4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 85% 40%, rgba(255, 255, 255, .5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 18% 55%, rgba(255, 255, 255, .4) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 60% 70%, rgba(255, 255, 255, .5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 75%, rgba(255, 255, 255, .3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 35% 90%, rgba(255, 255, 255, .4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 5% 82%, rgba(255, 255, 255, .6) 0%, transparent 100%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .logo-area {
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f0d48a, #c9a84c, #f0d48a);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: shimmer 3s linear infinite;
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: var(--muted);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--silver);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            border-radius: 8px;
+            background: rgba(14, 18, 32, 0.5);
+            color: var(--text);
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(14, 18, 32, 0.8);
+            box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--muted);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #c9a84c, #f0d48a);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(201, 168, 76, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(156, 114, 224, 0.2);
+            color: var(--purple);
+            border: 1px solid rgba(156, 114, 224, 0.5);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(156, 114, 224, 0.3);
+            border-color: var(--purple);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            display: none;
+            padding: 1rem;
+            background: rgba(224, 92, 92, 0.1);
+            border-left: 3px solid var(--red);
+            border-radius: 4px;
+            color: var(--red);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-message {
+            display: none;
+            padding: 1rem;
+            background: rgba(78, 201, 138, 0.1);
+            border-left: 3px solid var(--green);
+            border-radius: 4px;
+            color: var(--green);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(201, 168, 76, 0.3);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(201, 168, 76, 0.2);
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .info-section p {
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-area">
+            <div class="logo">Vitalia</div>
+            <div class="tagline">ライフログ研究</div>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+
+        <form id="participant-form" onsubmit="handleParticipantLogin(event)">
+            <div class="form-group">
+                <label class="form-label">参加コード</label>
+                <input
+                    type="text"
+                    id="participant-code-input"
+                    class="form-input"
+                    placeholder="研究者から受け取ったコードを入力してください"
+                    maxlength="50"
+                    required
+                />
+            </div>
+
+            <div class="loading-spinner" id="loading-spinner"></div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary" id="submit-btn">
+                    参加する
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="showGuestOption()">
+                    ゲストで続行
+                </button>
+            </div>
+        </form>
+
+        <div class="info-section">
+            <p>参加コードは研究者から個別にお知らせします。</p>
+            <p>ゲストで続行した場合、データは保存されません。</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAArw5A5t-m3zUxMCguzNFZw2Cj_VeHSbY",
+            authDomain: "shounigann.firebaseapp.com",
+            projectId: "shounigann",
+            storageBucket: "shounigann.firebasestorage.app",
+            messagingSenderId: "317593091989",
+            appId: "1:317593091989:web:a20fe90c2b31fc09085d9f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // グローバル化
+        window.vitaliaDb = db;
+        window.handleParticipantLogin = handleParticipantLogin;
+        window.showGuestOption = showGuestOption;
+
+        /**
+         * 参加コード入力フォーム送信ハンドラー
+         */
+        async function handleParticipantLogin(event) {
+            event.preventDefault();
+
+            const codeInput = document.getElementById('participant-code-input');
+            const participantCode = codeInput.value.trim().toUpperCase();
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+            const submitBtn = document.getElementById('submit-btn');
+            const spinner = document.getElementById('loading-spinner');
+
+            // エラー・サクセスメッセージをリセット
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+            successDiv.style.display = 'none';
+            successDiv.textContent = '';
+
+            if (!participantCode) {
+                errorDiv.textContent = '参加コードを入力してください';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // UI ロック
+                submitBtn.disabled = true;
+                spinner.style.display = 'block';
+
+                console.log('[Participant] コード検索:', participantCode);
+
+                // Firestore `participantMappings/{participantCode}` から uid を検索
+                const participantRef = doc(db, `participantMappings/${participantCode}`);
+                const participantSnap = await getDoc(participantRef);
+
+                if (!participantSnap.exists()) {
+                    throw new Error('参加コードが見つかりません。研究者に確認してください。');
+                }
+
+                const participantData = participantSnap.data();
+
+                if (!participantData.uid) {
+                    throw new Error('参加コードの情報が不完全です。管理者に連絡してください。');
+                }
+
+                if (!participantData.active) {
+                    throw new Error('このコードは無効化されています。研究者に確認してください。');
+                }
+
+                const uid = participantData.uid;
+                console.log('[Participant] UID 取得:', uid);
+
+                // ローカルストレージに uid を保存（次のページで使用）
+                localStorage.setItem('vitaliaParticipantUid', uid);
+                localStorage.setItem('vitaliaParticipantCode', participantCode);
+
+                // 現在は game-lifelog.html へリダイレクト
+                // 実際の運用では、auth state がないため、game-lifelog.html で特別な処理が必要
+                console.log('[Participant] ログイン成功。ゲームへ遷移します...');
+                successDiv.textContent = 'ログイン成功。ゲームへ遷移します...';
+                successDiv.style.display = 'block';
+
+                setTimeout(() => {
+                    window.location.href = 'game-lifelog.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error('[Participant] エラー:', error);
+                errorDiv.textContent = error.message || 'ログインに失敗しました。もう一度お試しください。';
+                errorDiv.style.display = 'block';
+
+                // UI ロック解除
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        /**
+         * ゲストオプション表示
+         */
+        function showGuestOption() {
+            if (confirm('ゲストで続行した場合、データは保存されません。\n本当にゲストで続行しますか？')) {
+                // ゲストモードフラグを設定
+                localStorage.setItem('vitaliaGuestMode', 'true');
+                window.location.href = 'game-lifelog.html';
+            }
+        }
+
+        console.log('[Participant] 初期化完了');
+    </script>
+</body>
+</html>
