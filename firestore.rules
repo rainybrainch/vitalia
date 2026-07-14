@@ -3,9 +3,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ユーザーデータ保護
-    // 各ユーザーは自分のデータにのみアクセス可能（Anonymous ユーザー対応）
+    // 各ユーザーは自分のデータにアクセス可能 / 管理者は読取可能
     match /users/{userId} {
       allow read, write: if request.auth.uid == userId;
+      allow read: if request.auth.token.admin == true;
 
       // 初回サーベイコレクション
       match /initialSurvey/{document=**} {

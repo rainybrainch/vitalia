@@ -2,38 +2,107 @@
  * test-participants-50.js
  *
  * Firebase Emulator を使用した 50 人参加者アカウント生成テスト
+ *
+ * 🔒 安全対策：
+ *    - サービスアカウント JSON を使用しない
+ *    - Emulator 環境のみで実行
+ *    - 本番 Firebase への誤接続防止
+ *
+ * 実行方法（PowerShell）:
+ *   $env:USE_FIREBASE_EMULATOR="true"
+ *   node test-participants-50.js
+ *
+ * または:
+ *   firebase emulators:exec --project vitalia-test --only auth,firestore "node test-participants-50.js"
  */
 
 const admin = require('firebase-admin');
-const path = require('path');
 
-// Firebase Emulator に接続
-process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
+console.log('\n========================================');
+console.log('Firebase Emulator - 50 参加者テスト');
+console.log('========================================\n');
 
-// サービスアカウント読み込み
-let serviceAccount;
-try {
-  const serviceAccountPath = path.join(__dirname, 'firebase-service-account.json');
-  serviceAccount = require(serviceAccountPath);
-  console.log('[TEST] Service account loaded from:', serviceAccountPath);
-} catch (error) {
-  console.error('[ERROR] Failed to load firebase-service-account.json');
-  console.error('  Error:', error.message);
-  console.error('  Expected path: firebase-service-account.json in project root');
+// ===== 安全装置 1: Emulator 環境の確認 =====
+console.log('[SECURITY] Emulator environment check...');
+
+if (process.env.USE_FIREBASE_EMULATOR !== 'true') {
+  console.error('\n❌ SECURITY CHECK FAILED');
+  console.error('このテストは Firebase Emulator 環境でのみ実行できます。');
+  console.error('\nPowerShell で実行してください:');
+  console.error('  $env:USE_FIREBASE_EMULATOR="true"');
+  console.error('  node test-participants-50.js');
+  console.error('\nまたは:');
+  console.error('  firebase emulators:exec --project vitalia-test --only auth,firestore "node test-participants-50.js"');
   process.exit(1);
 }
 
-// Firebase Admin SDK 初期化
+console.log('[SECURITY] ✅ USE_FIREBASE_EMULATOR=true');
+
+// ===== Emulator 接続設定 =====
+console.log('[CONFIG] Setting Emulator connection variables...\n');
+
+const AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
+const FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+const GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || 'vitalia-test';
+
+process.env.FIREBASE_AUTH_EMULATOR_HOST = AUTH_EMULATOR_HOST;
+process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_EMULATOR_HOST;
+process.env.GCLOUD_PROJECT = GCLOUD_PROJECT;
+
+console.log('[CONFIG] Auth Emulator:', AUTH_EMULATOR_HOST);
+console.log('[CONFIG] Firestore Emulator:', FIRESTORE_EMULATOR_HOST);
+console.log('[CONFIG] Project ID:', GCLOUD_PROJECT);
+
+// ===== 安全装置 2: projectId 検証（本番誤接続防止） =====
+console.log('\n[SECURITY] Project ID validation...');
+
+if (GCLOUD_PROJECT !== 'vitalia-test') {
+  console.error(`\n❌ INVALID PROJECT ID: ${GCLOUD_PROJECT}`);
+  console.error('テスト用 projectId は "vitalia-test" である必要があります。');
+  console.error('本番 Firebase での実行は許可されていません。');
+  process.exit(1);
+}
+
+console.log('[SECURITY] ✅ Project ID is test environment (vitalia-test)');
+
+// ===== Firebase Admin SDK 初期化（Emulator 専用） =====
+console.log('\n[INIT] Initializing Firebase Admin SDK...');
+
 if (admin.apps.length === 0) {
   admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    projectId: 'shounigann'
+    projectId: GCLOUD_PROJECT,
+    // 🔒 Emulator では credential は不要
+    // credential を指定しない = Emulator-only 初期化
   });
 }
 
 const auth = admin.auth();
 const db = admin.firestore();
+
+console.log(`[INIT] ✅ Firebase Admin SDK initialized`);
+console.log(`[INIT] App project ID: ${admin.app().options.projectId}`);
+
+// ===== 安全装置 3: Emulator 接続確認 =====
+const verifyEmulatorConnection = async () => {
+  console.log('\n[HEALTH] Verifying Emulator connection...');
+
+  try {
+    const testDocRef = db.collection('__emulatorHealthCheck__').doc('connection');
+    await testDocRef.set({ timestamp: new Date().toISOString() });
+    await testDocRef.delete();
+    console.log('[HEALTH] ✅ Emulator connection verified');
+    return true;
+  } catch (error) {
+    console.error('\n❌ EMULATOR CONNECTION FAILED');
+    console.error('Error:', error.message);
+    console.error('\nTroubleshooting:');
+    console.error('  1. firebase emulators:start --only auth,firestore を実行しているか？');
+    console.error('  2. ファイアウォールでポート 9099, 8080 をブロックしていないか？');
+    console.error('  3. FIREBASE_AUTH_EMULATOR_HOST: ' + AUTH_EMULATOR_HOST);
+    console.error('  4. FIRESTORE_EMULATOR_HOST: ' + FIRESTORE_EMULATOR_HOST);
+    process.exit(1);
+  }
+};
 
 /**
  * テスト実行
@@ -232,8 +301,17 @@ async function testCreateParticipants() {
   process.exit(results.failed.length > 0 ? 1 : 0);
 }
 
-// テスト実行
-testCreateParticipants().catch(error => {
-  console.error('[FATAL]', error);
-  process.exit(1);
-});
+// ===== メイン実行フロー =====
+(async () => {
+  try {
+    // 安全装置を実行
+    verifyProjectId();
+    await verifyEmulatorConnection();
+
+    // テスト実行
+    await testCreateParticipants();
+  } catch (error) {
+    console.error('\n[FATAL] テスト実行エラー:', error.message);
+    process.exit(1);
+  }
+})();

@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理者ダッシュボード ─ 小児がんAI研究</title>
+  <meta name="theme-color" content="#1e7fa4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js"></script>
+
+  <style>
+    :root {
+      --bg: #080b14;
+      --bg2: #0e1220;
+      --bg3: #141929;
+      --gold: #c9a84c;
+      --gold2: #f0d48a;
+      --silver: #aabcd8;
+      --text: #d4dcf0;
+      --muted: #6070a0;
+      --green: #4ec98a;
+      --purple: #9c72e0;
+      --red: #e05c5c;
+      --orange: #e08a3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 星空背景 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(1px 1px at 8% 15%, rgba(255,255,255,.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 5%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 47% 28%, rgba(255,255,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 40%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 18% 55%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 60% 70%, rgba(255,255,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 75%, rgba(255,255,255,.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 90%, rgba(255,255,255,.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5% 82%, rgba(255,255,255,.6) 0%, transparent 100%);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.95) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* ========== ログイン画面 ========== */
+    #admin-login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-container {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(201, 168, 76, 0.1);
+      animation: modalIn 0.4s ease-out;
+    }
+
+    .login-container h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 24px;
+      color: var(--gold2);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--silver);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg3);
+      border: 1px solid rgba(170, 188, 216, 0.3);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: var(--bg);
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+    }
+
+    .login-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(201, 168, 76, 0.3);
+    }
+
+    .login-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      margin-top: 20px;
+      padding: 12px;
+      background: rgba(224, 92, 92, 0.1);
+      border: 1px solid var(--red);
+      border-radius: 6px;
+      color: var(--red);
+      text-align: center;
+      display: none;
+      font-size: 13px;
+    }
+
+    /* ========== メイン画面 ========== */
+    #admin-main-screen {
+      position: relative;
+      z-index: 1;
+      padding: 40px 20px;
+      display: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      color: var(--gold2);
+    }
+
+    .logout-button {
+      padding: 10px 20px;
+      background: rgba(224, 92, 92, 0.2);
+      border: 1px solid var(--red);
+      color: var(--red);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      transition: background 0.3s;
+    }
+
+    .logout-button:hover {
+      background: rgba(224, 92, 92, 0.3);
+    }
+
+    /* ========== サマリーセクション ========== */
+    .summary-section {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      margin-bottom: 30px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .summary-section h2 {
+      margin-bottom: 20px;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: var(--bg3);
+      border: 1px solid rgba(78, 201, 138, 0.2);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .summary-card .value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* ========== フィルタセクション ========== */
+    .filter-section {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-section input {
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid rgba(170, 188, 216, 0.3);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 13px;
+      min-width: 200px;
+    }
+
+    .filter-section select {
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid rgba(170, 188, 216, 0.3);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 13px;
+    }
+
+    /* ========== テーブルセクション ========== */
+    .table-section {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 30px;
+      overflow-x: auto;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .table-section h2 {
+      margin-bottom: 20px;
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: var(--bg3);
+      border-bottom: 2px solid rgba(201, 168, 76, 0.3);
+    }
+
+    th {
+      padding: 15px;
+      text-align: left;
+      color: var(--gold);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(170, 188, 216, 0.1);
+      transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+      background: rgba(201, 168, 76, 0.05);
+    }
+
+    td {
+      padding: 12px 15px;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-completed {
+      background: rgba(78, 201, 138, 0.2);
+      color: var(--green);
+    }
+
+    .status-in-progress {
+      background: rgba(224, 138, 60, 0.2);
+      color: var(--orange);
+    }
+
+    .status-not-started {
+      background: rgba(96, 112, 160, 0.2);
+      color: var(--muted);
+    }
+
+    .action-button {
+      padding: 6px 12px;
+      background: rgba(156, 114, 224, 0.2);
+      border: 1px solid var(--purple);
+      color: var(--purple);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+
+    .action-button:hover {
+      background: rgba(156, 114, 224, 0.3);
+    }
+
+    /* ========== ページネーション ========== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pagination button {
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid rgba(170, 188, 216, 0.3);
+      color: var(--text);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: rgba(170, 188, 216, 0.2);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination button.active {
+      background: var(--gold);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    /* ========== エクスポートセクション ========== */
+    .export-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .export-button {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--purple), rgba(156, 114, 224, 0.7));
+      border: none;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .export-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(156, 114, 224, 0.3);
+    }
+
+    /* ========== 詳細モーダル ========== */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-content {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn 0.3s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+    }
+
+    .modal-header h2 {
+      color: var(--gold2);
+      font-size: 20px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-field {
+      margin-bottom: 20px;
+    }
+
+    .modal-field .label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-field .value {
+      color: var(--text);
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    /* ========== ローディング ========== */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(201, 168, 76, 0.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ========== レスポンシブ ========== */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-section {
+        flex-direction: column;
+      }
+
+      .filter-section input,
+      .filter-section select {
+        width: 100%;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 10px 8px;
+      }
+
+      .export-section {
+        flex-direction: column;
+      }
+
+      .export-button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 375px) {
+      #admin-main-screen {
+        padding: 20px 10px;
+      }
+
+      .summary-section,
+      .table-section {
+        padding: 15px;
+      }
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th, td {
+        padding: 8px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ログイン画面 -->
+  <div id="admin-login-screen">
+    <div class="login-container">
+      <h1>管理者ログイン</h1>
+      <div class="form-group">
+        <label for="admin-email">メールアドレス</label>
+        <input type="email" id="admin-email" placeholder="example@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="admin-password">パスワード</label>
+        <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="login-button" id="login-button" onclick="adminLogin()">ログイン</button>
+      <div class="error-message" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- メイン画面 -->
+  <div id="admin-main-screen">
+    <div class="container">
+      <div class="header">
+        <h1>管理者ダッシュボード</h1>
+        <button class="logout-button" onclick="adminLogout()">ログアウト</button>
+      </div>
+
+      <!-- サマリー -->
+      <div class="summary-section">
+        <h2>データサマリー</h2>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="label">総参加者数</div>
+            <div class="value" id="total-participants">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">インタビュー完了</div>
+            <div class="value" id="interview-completed">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">健康記録あり</div>
+            <div class="value" id="health-recorded">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">進捗率</div>
+            <div class="value" id="progress-percentage">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- フィルタ -->
+      <div class="filter-section">
+        <input type="text" id="search-input" placeholder="参加ID または UID で検索" onkeyup="filterTable()">
+        <select id="interview-filter" onchange="filterTable()">
+          <option value="">インタビュー状況: すべて</option>
+          <option value="completed">完了</option>
+          <option value="in_progress">進行中</option>
+          <option value="not_started">未開始</option>
+        </select>
+      </div>
+
+      <!-- エクスポート -->
+      <div class="export-section">
+        <button class="export-button" onclick="exportToCSV()">📥 CSV エクスポート</button>
+        <button class="export-button" onclick="exportToJSON()">📥 JSON エクスポート</button>
+      </div>
+
+      <!-- テーブル -->
+      <div class="table-section">
+        <h2>参加者一覧</h2>
+        <div id="table-container" class="loading">
+          <div class="spinner"></div>
+          <p>データを読み込み中...</p>
+        </div>
+      </div>
+
+      <!-- ページネーション -->
+      <div class="pagination" id="pagination-controls"></div>
+    </div>
+  </div>
+
+  <!-- 詳細モーダル -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">参加者詳細</h2>
+        <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase 設定（既存グローバル auth, db を使用）
+    // index.html で既に初期化済みと仮定
+
+    // 管理画面グローバル変数
+    let allParticipants = [];
+    let filteredParticipants = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+
+    /**
+     * 管理者ログイン
+     */
+    async function adminLogin() {
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value.trim();
+      const errorEl = document.getElementById('login-error');
+      const loginBtn = document.getElementById('login-button');
+
+      // バリデーション
+      if (!email || !password) {
+        showLoginError('メールアドレスとパスワードを入力してください');
+        return;
+      }
+
+      loginBtn.disabled = true;
+
+      try {
+        // Firebase Authentication でログイン
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+
+        // Custom Claims で admin 判定
+        const idTokenResult = await user.getIdTokenResult();
+        if (idTokenResult.claims.admin !== true) {
+          showLoginError('管理者権限がありません');
+          await auth.signOut();
+          loginBtn.disabled = false;
+          return;
+        }
+
+        console.log('[Admin] ログイン成功:', email);
+        console.log('[Admin] Custom Claims:', idTokenResult.claims);
+
+        // UI切り替え
+        document.getElementById('admin-login-screen').style.display = 'none';
+        document.getElementById('admin-main-screen').style.display = 'block';
+
+        // データ読み込み
+        await loadParticipantsData();
+      } catch (error) {
+        console.error('[Admin] ログイン失敗:', error);
+        showLoginError('ログイン失敗: ' + error.message);
+        loginBtn.disabled = false;
+      }
+    }
+
+    /**
+     * ログインエラー表示
+     */
+    function showLoginError(message) {
+      const errorEl = document.getElementById('login-error');
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+    }
+
+    /**
+     * 参加者データ読み込み
+     */
+    async function loadParticipantsData() {
+      try {
+        const tableContainer = document.getElementById('table-container');
+        tableContainer.innerHTML = '<div class="loading"><div class="spinner"></div><p>データを読み込み中...</p></div>';
+
+        // participantMappings から参加者IDと UID を取得
+        const mappingsRef = db.collection('participantMappings');
+        const mappingsSnap = await mappingsRef.get();
+
+        allParticipants = [];
+        let interviewCompleted = 0;
+        let healthRecorded = 0;
+
+        // 各参加者のデータを読み込み
+        for (const mappingDoc of mappingsSnap.docs) {
+          const mapping = mappingDoc.data();
+          const uid = mapping.uid;
+          const participantId = mapping.participantId;
+
+          try {
+            // users/{uid} から詳細データ取得
+            const userRef = db.collection('users').doc(uid);
+            const userSnap = await userRef.get();
+
+            if (userSnap.exists()) {
+              const userData = userSnap.data();
+
+              // インタビュー完了判定
+              if (userData.interviewStatus === 'completed') {
+                interviewCompleted++;
+              }
+
+              // 本日の健康記録確認
+              const today = new Date();
+              const todayStr = today.getFullYear().toString()
+                + ('0' + (today.getMonth() + 1)).slice(-2)
+                + ('0' + today.getDate()).slice(-2);
+
+              const dailyRef = db.collection('users').doc(uid).collection('dailyJournals').doc(todayStr);
+              const dailySnap = await dailyRef.get();
+              const hasHealthRecord = dailySnap.exists();
+
+              if (hasHealthRecord) {
+                healthRecorded++;
+              }
+
+              allParticipants.push({
+                participantId: participantId,
+                uid: uid,
+                displayName: userData.displayName || '未設定',
+                interviewStatus: userData.interviewStatus || 'not_started',
+                interviewCompletedAt: userData.interviewCompletedAt ? new Date(userData.interviewCompletedAt.toDate()).toLocaleString('ja-JP') : '-',
+                lastLoginAt: userData.lastLoginAt ? new Date(userData.lastLoginAt.toDate()).toLocaleString('ja-JP') : '-',
+                mainHealthGoal: userData.mainHealthGoal || '-',
+                hasHealthRecord: hasHealthRecord,
+                fullData: userData
+              });
+            }
+          } catch (error) {
+            console.error(`[Admin] UID ${uid} のデータ読み込み失敗:`, error);
+          }
+        }
+
+        // ソート（参加IDでソート）
+        allParticipants.sort((a, b) => {
+          const numA = parseInt(a.participantId.match(/\d+/)?.[0] || 0);
+          const numB = parseInt(b.participantId.match(/\d+/)?.[0] || 0);
+          return numA - numB;
+        });
+
+        // サマリー更新
+        const progressPercentage = allParticipants.length > 0
+          ? Math.round((interviewCompleted / allParticipants.length) * 100)
+          : 0;
+
+        document.getElementById('total-participants').textContent = allParticipants.length;
+        document.getElementById('interview-completed').textContent = interviewCompleted;
+        document.getElementById('health-recorded').textContent = healthRecorded;
+        document.getElementById('progress-percentage').textContent = progressPercentage + '%';
+
+        // テーブル初期表示
+        filteredParticipants = [...allParticipants];
+        currentPage = 1;
+        renderTable();
+        renderPagination();
+
+        console.log('[Admin] データ読み込み完了:', allParticipants.length, '人');
+      } catch (error) {
+        console.error('[Admin] データ読み込み失敗:', error);
+        document.getElementById('table-container').innerHTML =
+          '<p style="color: var(--red);">データの読み込みに失敗しました: ' + error.message + '</p>';
+      }
+    }
+
+    /**
+     * テーブル描画
+     */
+    function renderTable() {
+      const tableContainer = document.getElementById('table-container');
+
+      if (filteredParticipants.length === 0) {
+        tableContainer.innerHTML = '<p style="padding: 20px; text-align: center; color: var(--muted);">検索条件に該当するデータがありません</p>';
+        return;
+      }
+
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const pageItems = filteredParticipants.slice(start, end);
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>参加ID</th>
+              <th>UID</th>
+              <th>表示名</th>
+              <th>インタビュー</th>
+              <th>最終ログイン</th>
+              <th>アクション</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      pageItems.forEach(p => {
+        const statusClass = 'status-' + p.interviewStatus;
+        const statusText = {
+          'completed': '完了',
+          'in_progress': '進行中',
+          'not_started': '未開始'
+        }[p.interviewStatus] || '-';
+
+        html += `
+          <tr>
+            <td>${escapeHtml(p.participantId)}</td>
+            <td><code style="font-size: 11px; color: var(--muted);">${escapeHtml(p.uid.substring(0, 16))}...</code></td>
+            <td>${escapeHtml(p.displayName)}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td>${escapeHtml(p.lastLoginAt)}</td>
+            <td><button class="action-button" onclick="viewParticipantDetail('${escapeHtml(p.uid)}')">詳細</button></td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      tableContainer.innerHTML = html;
+    }
+
+    /**
+     * ページネーション描画
+     */
+    function renderPagination() {
+      const totalPages = Math.ceil(filteredParticipants.length / itemsPerPage);
+      const paginationEl = document.getElementById('pagination-controls');
+
+      if (totalPages <= 1) {
+        paginationEl.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+
+      // 前へ
+      html += `<button ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">前へ</button>`;
+
+      // ページ番号
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === currentPage) {
+          html += `<button class="active" onclick="goToPage(${i})">${i}</button>`;
+        } else if (i <= 3 || i > totalPages - 3 || (i >= currentPage - 1 && i <= currentPage + 1)) {
+          html += `<button onclick="goToPage(${i})">${i}</button>`;
+        } else if (i === 4 || i === totalPages - 3) {
+          html += `<button disabled>...</button>`;
+        }
+      }
+
+      // 次へ
+      html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">次へ</button>`;
+
+      paginationEl.innerHTML = html;
+    }
+
+    /**
+     * ページ遷移
+     */
+    function goToPage(page) {
+      const totalPages = Math.ceil(filteredParticipants.length / itemsPerPage);
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderTable();
+        renderPagination();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * フィルタ・検索
+     */
+    function filterTable() {
+      const searchText = document.getElementById('search-input').value.toLowerCase().trim();
+      const interviewStatus = document.getElementById('interview-filter').value;
+
+      filteredParticipants = allParticipants.filter(p => {
+        const matchSearch = !searchText ||
+          p.participantId.toLowerCase().includes(searchText) ||
+          p.uid.toLowerCase().includes(searchText) ||
+          p.displayName.toLowerCase().includes(searchText);
+
+        const matchStatus = !interviewStatus || p.interviewStatus === interviewStatus;
+
+        return matchSearch && matchStatus;
+      });
+
+      currentPage = 1;
+      renderTable();
+      renderPagination();
+    }
+
+    /**
+     * 参加者詳細表示
+     */
+    async function viewParticipantDetail(uid) {
+      const participant = allParticipants.find(p => p.uid === uid);
+      if (!participant) return;
+
+      const modal = document.getElementById('detail-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+
+      modalTitle.textContent = '参加者詳細 - ' + escapeHtml(participant.displayName);
+
+      let html = `
+        <div class="modal-field">
+          <div class="label">参加ID</div>
+          <div class="value">${escapeHtml(participant.participantId)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="label">UID</div>
+          <div class="value"><code>${escapeHtml(uid)}</code></div>
+        </div>
+        <div class="modal-field">
+          <div class="label">表示名</div>
+          <div class="value">${escapeHtml(participant.displayName)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="label">インタビュー状況</div>
+          <div class="value">
+            <span class="status-badge status-${participant.interviewStatus}">
+              ${['completed', 'in_progress', 'not_started'].includes(participant.interviewStatus) ?
+                { 'completed': '完了', 'in_progress': '進行中', 'not_started': '未開始' }[participant.interviewStatus] : '-'}
+            </span>
+          </div>
+        </div>
+        <div class="modal-field">
+          <div class="label">インタビュー完了日時</div>
+          <div class="value">${escapeHtml(participant.interviewCompletedAt)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="label">最終ログイン</div>
+          <div class="value">${escapeHtml(participant.lastLoginAt)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="label">主な健康目標</div>
+          <div class="value">${escapeHtml(participant.mainHealthGoal)}</div>
+        </div>
+        <div class="modal-field">
+          <div class="label">本日の健康記録</div>
+          <div class="value">${participant.hasHealthRecord ? '✅ あり' : '未記録'}</div>
+        </div>
+      `;
+
+      // 追加フィールド（存在する場合）
+      if (participant.fullData.mainHealthGoal) {
+        html += `
+          <div class="modal-field">
+            <div class="label">健康目標の詳細</div>
+            <div class="value">${escapeHtml(participant.fullData.mainHealthGoal)}</div>
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = html;
+      modal.classList.add('active');
+    }
+
+    /**
+     * 詳細モーダル閉じる
+     */
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('active');
+    }
+
+    /**
+     * CSV エクスポート
+     */
+    function exportToCSV() {
+      if (allParticipants.length === 0) {
+        alert('エクスポートするデータがありません');
+        return;
+      }
+
+      const csv = [
+        ['参加ID', 'UID', '表示名', 'インタビュー状況', 'インタビュー完了日時', '最終ログイン', '主な健康目標'].join(','),
+        ...allParticipants.map(p =>
+          [
+            csvEscape(p.participantId),
+            csvEscape(p.uid),
+            csvEscape(p.displayName),
+            csvEscape(p.interviewStatus),
+            csvEscape(p.interviewCompletedAt),
+            csvEscape(p.lastLoginAt),
+            csvEscape(p.mainHealthGoal)
+          ].join(',')
+        )
+      ].join('\n');
+
+      const bomUTF8 = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const blob = new Blob([bomUTF8, csv], { type: 'text/csv;charset=utf-8;' });
+      downloadFile(blob, 'vitalia-participants-' + new Date().toISOString().split('T')[0] + '.csv');
+
+      console.log('[Admin] CSV エクスポート:', allParticipants.length, '行');
+    }
+
+    /**
+     * JSON エクスポート
+     */
+    function exportToJSON() {
+      if (allParticipants.length === 0) {
+        alert('エクスポートするデータがありません');
+        return;
+      }
+
+      const exportData = allParticipants.map(p => ({
+        participantId: p.participantId,
+        uid: p.uid,
+        displayName: p.displayName,
+        interviewStatus: p.interviewStatus,
+        interviewCompletedAt: p.interviewCompletedAt,
+        lastLoginAt: p.lastLoginAt,
+        mainHealthGoal: p.mainHealthGoal,
+        hasHealthRecord: p.hasHealthRecord
+      }));
+
+      const json = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+      downloadFile(blob, 'vitalia-participants-' + new Date().toISOString().split('T')[0] + '.json');
+
+      console.log('[Admin] JSON エクスポート:', allParticipants.length, '件');
+    }
+
+    /**
+     * ファイルダウンロード
+     */
+    function downloadFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * CSV エスケープ
+     */
+    function csvEscape(str) {
+      if (typeof str !== 'string') return '';
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    /**
+     * HTML エスケープ
+     */
+    function escapeHtml(text) {
+      if (typeof text !== 'string') return '';
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, c => map[c]);
+    }
+
+    /**
+     * ログアウト
+     */
+    async function adminLogout() {
+      if (confirm('ログアウトしますか？')) {
+        try {
+          await auth.signOut();
+          allParticipants = [];
+          filteredParticipants = [];
+          document.getElementById('admin-login-screen').style.display = 'flex';
+          document.getElementById('admin-main-screen').style.display = 'none';
+          document.getElementById('admin-email').value = '';
+          document.getElementById('admin-password').value = '';
+          document.getElementById('login-error').style.display = 'none';
+          console.log('[Admin] ログアウト完了');
+        } catch (error) {
+          console.error('[Admin] ログアウト失敗:', error);
+        }
+      }
+    }
+
+    // 詳細モーダル背景クリックで閉じる
+    document.getElementById('detail-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') {
+        closeDetailModal();
+      }
+    });
+  </script>
+</body>
+</html>
