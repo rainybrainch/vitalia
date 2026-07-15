@@ -1,25 +1,19 @@
 {
-  "buildCommand": "echo 'Static build'",
-  "outputDirectory": ".",
+  "version": 2,
+  "buildCommand": "npm install",
+  "env": [
+    "GEMINI_API_KEY",
+    "AI_PROVIDER"
+  ],
+  "functions": {
+    "api/gemini-coach.js": {
+      "runtime": "nodejs18.x"
+    }
+  },
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600"
-        }
-      ]
+      "source": "/api/gemini-coach",
+      "destination": "/api/gemini-coach.js"
     }
   ]
 }

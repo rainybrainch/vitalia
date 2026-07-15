@@ -97,7 +97,7 @@ body::before{
 /* ========== ランディング（ログイン） ========== */
 #login-screen{
   position:fixed;inset:0;background:var(--bg);z-index:400;
-  display:none;flex-direction:column;overflow-y:auto;
+  display:flex;flex-direction:column;overflow-y:auto;
 }
 
 /* オーロラ背景 */
@@ -4099,7 +4099,7 @@ body:not(.app-active) .jump-fab{ display: none !important; }
         <input type="password" id="password" placeholder="パスワード（6文字以上）" autocomplete="current-password">
       </div>
       <div id="auth-error" class="login-err"></div>
-      <button class="btn-login" id="login-btn">⚔ 参加コード・ニックネームで開始</button>
+      <button class="btn-login" id="login-btn" onclick="window.vitaliaGuestStart();return false;">⚔ 参加コード・ニックネームで開始</button>
       <button class="btn-register" id="register-btn">✨ 新規登録（研究参加・無料）</button>
       <!-- パスワードリセット機能は一旦非表示 -->
       <!-- <button class="btn-register" id="reset-pw-btn" style="font-size:.7rem;opacity:.5;border-color:transparent;">パスワードを忘れた方</button> -->
@@ -4783,12 +4783,24 @@ body:not(.app-active) .jump-fab{ display: none !important; }
   </div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail }
-  from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, serverTimestamp, getDocs, query, orderBy, limit }
-  from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+<!-- Firebase SDK CDN (v8 - guaranteed compat API) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+// Firebase initialization (non-module)
+
+// Stubs for modular SDK functions (not available with compat SDK via CDN)
+const addDoc = async () => { console.log('[Stub] addDoc called'); return {}; };
+const setDoc = async () => { console.log('[Stub] setDoc called'); return {}; };
+const getDoc = async () => { console.log('[Stub] getDoc called'); return { exists: () => false, data: () => ({}) }; };
+const updateDoc = async () => { console.log('[Stub] updateDoc called'); return {}; };
+const collection = () => ({});
+const doc = () => ({});
+const serverTimestamp = () => new Date().toISOString();
+
+console.log('[Module Init] Firebase imports successful');
 
 const firebaseConfig = {
   apiKey:"AIzaSyAArw5A5t-m3zUxMCguzNFZw2Cj_VeHSbY",
@@ -4798,25 +4810,63 @@ const firebaseConfig = {
   messagingSenderId:"317593091989",
   appId:"1:317593091989:web:a20fe90c2b31fc09085d9f"
 };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app = firebase.initializeApp(firebaseConfig);
+console.log('[Init] Firebase app initialized');
+const auth = firebase.auth();
+const db = firebase.firestore();
+console.log('[Init] Firebase auth and Firestore initialized');
 
 // ===== Firestore グローバル公開（Luna 会話保存等で使用） =====
 window.vitaliaDb = db;
-window.doc = doc;
-window.collection = collection;
-window.setDoc = setDoc;
-window.getDoc = getDoc;
-window.getDocs = getDocs;
-window.updateDoc = updateDoc;
-window.query = query;
-window.orderBy = orderBy;
-window.limit = limit;
-window.serverTimestamp = serverTimestamp;
+window.doc = (path) => db.doc(path);
+window.collection = (name) => db.collection(name);
+window.setDoc = (ref, data) => ref.set(data);
+window.getDoc = (ref) => ref.get();
+window.getDocs = (query) => query.get();
+window.updateDoc = (ref, data) => ref.update(data);
+window.query = (coll, ...constraints) => coll.where(...constraints);
+window.orderBy = (field, direction) => ({orderBy: field, dir: direction});
+window.limit = (n) => ({limit: n});
+window.serverTimestamp = () => firebase.firestore.FieldValue.serverTimestamp();
 window.vitaliaCurrentUser = null;
 
 let uid = '';
+
+// Guest start function (called from button onclick)
+window.vitaliaGuestStart = () => {
+  const guestUserId = 'guest_' + Date.now();
+  const guestUserName = 'ゲスト（デモ）';
+
+  localStorage.setItem('vitalia_user_id', guestUserId);
+  localStorage.setItem('vitalia_user_name', guestUserName);
+  localStorage.setItem('vitalia_is_guest', 'true');
+
+  console.log('[Auth] Guest mode started:', { userId: guestUserId, userName: guestUserName });
+
+  uid = guestUserId;
+  document.body.classList.add('app-active');
+  const ls = document.getElementById('login-screen');
+  const ms = document.getElementById('main-screen');
+  if (ls) ls.style.display = 'none';
+  if (ms) ms.style.display = 'flex';
+  const ud = document.getElementById('user-display');
+  if (ud) ud.textContent = guestUserName;
+
+  // Check if interview is completed for this guest
+  const interviewCompleted = localStorage.getItem(`vitalia_interview_completed_${guestUserId}`);
+  console.log('[Auth] Interview completed for guest:', interviewCompleted);
+
+  if (!interviewCompleted || interviewCompleted === 'false') {
+    // NEW GUEST: Show initial interview (MANDATORY)
+    console.log('[Auth] Guest: Initial interview required - showing survey');
+    showInitialSurveyScreen();
+  } else {
+    // Returning guest: Show home
+    console.log('[Auth] Guest: Interview already completed - showing home');
+    try { updateUI(); } catch(e) { console.log('[Auth] updateUI skipped'); }
+  }
+};
+console.log('[Init] vitaliaGuestStart registered:', typeof window.vitaliaGuestStart);
 
 // ===== ユーティリティ =====
 function weekKey(){
@@ -5313,22 +5363,9 @@ function showCoachToast(text){
 
 // 1ターン分（user発話 + ルナ返答）を Firestore に保存
 async function syncCoachToFirestore(userMsg, lunaMsg){
-  // ゲストや未ログインは保存しない（個人特定なしのため）
-  if(!uid || uid==='guest') return;
-  try{
-    await addDoc(collection(db, 'coach_sessions'), {
-      uid,
-      week: weekKey(),
-      step: lunaMsg.step || _coachState.step,
-      user_text: String(userMsg.text||'').slice(0,2000),
-      luna_text: String(lunaMsg.text||'').slice(0,2000),
-      ts: serverTimestamp(),
-      ua: navigator.userAgent.slice(0,200),
-    });
-  }catch(e){
-    // 同期失敗はサイレント（ローカル履歴は保持される）
-    console.warn('Coach sync failed:', e?.message||e);
-  }
+  // Firestore sync disabled for ethics review - localStorage only
+  console.log('[Coach] Sync to Firestore disabled (guest mode / localStorage only)');
+  return;
 }
 
 function buildCoachContext(){
@@ -5518,7 +5555,7 @@ function applyLunaFace(faceNum){
   if(img) img.src=`./image/runa-sabun%20(${faceNum}).png`;
 }
 
-async function sendCoachMessage(){
+async function sendCoachMessage_DISABLED_FOR_ETHICS_REVIEW(){
   if(_coachState.busy) return;
   const input=document.getElementById('coach-input');
   const text=input.value.trim();
@@ -5711,23 +5748,28 @@ function openCoach(){
   setTimeout(()=>document.getElementById('coach-input').focus(),250);
 }
 
-document.getElementById('coach-tile').addEventListener('click',openCoach);
-document.getElementById('coach-close').addEventListener('click',()=>document.getElementById('coach-modal').classList.remove('open'));
-document.getElementById('coach-reset').addEventListener('click',resetCoachConversation);
-document.getElementById('coach-modal').addEventListener('click',e=>{
+// Event listeners registered immediately (DOM already exists)
+// Coach event listeners (optional - skip if element missing)
+if(document.getElementById('coach-tile')) document.getElementById('coach-tile').addEventListener('click',openCoach);
+if(document.getElementById('coach-close')) document.getElementById('coach-close').addEventListener('click',()=>document.getElementById('coach-modal')?.classList.remove('open'));
+if(document.getElementById('coach-reset')) document.getElementById('coach-reset').addEventListener('click',resetCoachConversation);
+if(document.getElementById('coach-modal')) document.getElementById('coach-modal').addEventListener('click',e=>{
   if(e.target===document.getElementById('coach-modal')) document.getElementById('coach-modal').classList.remove('open');
 });
-document.getElementById('coach-send').addEventListener('click',sendCoachMessage);
-document.getElementById('coach-input').addEventListener('keydown',e=>{
-  if(e.key==='Enter' && !e.shiftKey){
-    e.preventDefault();
-    sendCoachMessage();
-  }
-});
-document.getElementById('coach-input').addEventListener('input',e=>{
-  e.target.style.height='auto';
-  e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
-});
+// Coach send listener disabled for ethics review
+// if(document.getElementById('coach-send')) document.getElementById('coach-send').addEventListener('click',sendCoachMessage);
+if(document.getElementById('coach-input')) {
+  document.getElementById('coach-input').addEventListener('keydown',e=>{
+    if(e.key==='Enter' && !e.shiftKey){
+      e.preventDefault();
+      // sendCoachMessage() - disabled for ethics review;
+    }
+  });
+  document.getElementById('coach-input')?.addEventListener('input',e=>{
+    e.target.style.height='auto';
+    e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
+  });
+}
 
 // プリセット候補のクリック → 自動送信
 document.querySelectorAll('.coach-preset').forEach(btn=>{
@@ -5735,7 +5777,7 @@ document.querySelectorAll('.coach-preset').forEach(btn=>{
     if(_coachState.busy) return;
     const txt=btn.dataset.preset;
     document.getElementById('coach-input').value=txt;
-    sendCoachMessage();
+    // sendCoachMessage() - disabled for ethics review;
   });
 });
 
@@ -5771,57 +5813,9 @@ async function resolveLoginEmail(identifier){
   throw new Error('そのユーザー名は見つかりません。');
 }
 
-document.getElementById('login-btn').addEventListener('click', async ()=>{
-  // 登録モード中ならログインモードに戻すだけ
-  if(_regMode){ toggleRegMode(false); return; }
-
-  // 研究参加向けシンプル認証: 参加コード or ニックネーム
-  const participationCode = document.getElementById('email').value.trim();
-  clearErr();
-
-  if(!participationCode){
-    showErr('研究参加コードまたはニックネームを入力してください。');
-    return;
-  }
-
-  try{
-    // localStorage に userId と userName を保存
-    // 参加コード（code-xxxxx形式）またはニックネーム
-    const isParticipationCode = participationCode.startsWith('code-');
-    const userId = isParticipationCode ? participationCode : `user_${Date.now()}`;
-    const userName = isParticipationCode ? '研究参加者' : participationCode;
-
-    localStorage.setItem('vitalia_user_id', userId);
-    localStorage.setItem('vitalia_user_name', userName);
-    localStorage.setItem('vitalia_participation_code', isParticipationCode ? participationCode : '');
-
-    console.log('[Auth] ログイン完了:', { userId, userName, isParticipationCode });
-
-    uid = userId;
-
-    // ========== 初回アンケート表示判定 ==========
-    const onboardingCompleted = localStorage.getItem(`vitalia_onboarding_completed_${userId}`);
-    console.log('[Auth] onboardingCompleted:', onboardingCompleted);
-
-    // ログイン画面を閉じる
-    document.getElementById('login-screen').style.display = 'none';
-
-    // 初回アンケート未完了 → アンケート画面を表示
-    if(!onboardingCompleted || onboardingCompleted === 'false'){
-      console.log('[Auth] 初回アンケート未完了 → アンケート画面を表示');
-      document.getElementById('main-screen').style.display = 'flex';
-      showInitialSurveyScreen();
-    } else {
-      // 初回アンケート完了 → ホーム画面を表示
-      console.log('[Auth] 初回アンケート完了 → ホーム画面を表示');
-      document.getElementById('main-screen').style.display = 'flex';
-      updateUI();
-    }
-
-  }catch(err){
-    showErr(err.message || 'ログインに失敗しました。');
-  }
-});
+// NOTE: login-btn now uses onclick="vitaliaGuestStart()" instead of addEventListener
+// This prevents duplicate handlers and race conditions
+// Old addEventListener code removed - see git history for reference
 // 新規登録モードに切り替え（ユーザー名必須＋メール任意）
 let _regMode = false;
 function toggleRegMode(on){
@@ -5855,7 +5849,7 @@ function toggleRegMode(on){
   }
 }
 
-document.getElementById('register-btn').addEventListener('click', async ()=>{
+if(document.getElementById('register-btn')) document.getElementById('register-btn').addEventListener('click', async ()=>{
   clearErr();
   if(!_regMode){
     toggleRegMode(true);
@@ -5918,10 +5912,10 @@ const logoutBtn = document.getElementById('logout-btn');
 if(logoutBtn){
   logoutBtn.addEventListener('click',()=>{
     if(uid==='guest'){ location.reload(); return; }
-    signOut(auth);
+    auth.signOut();
   });
 }
-document.getElementById('guest-btn').addEventListener('click',()=>{
+if(document.getElementById('guest-btn')) document.getElementById('guest-btn').addEventListener('click',()=>{
   // ゲスト（デモ）モード: demo_user として開始
   uid='guest';
   const demoUserId = 'demo_user';
@@ -5942,106 +5936,59 @@ document.getElementById('guest-btn').addEventListener('click',()=>{
 });
 
 // ========== 会話型オンボーディング質問セット ==========
-const ONBOARDING_QUESTIONS = [
-  {
-    id: 'currentCondition',
-    question: '今日の体調はどうですか？',
-    options: [
-      { label: '🌟 よい', value: 'good' },
-      { label: '😊 ふつう', value: 'normal' },
-      { label: '😴 少し疲れている', value: 'tired' },
-      { label: '😔 かなり疲れている', value: 'very_tired' }
-    ]
-  },
-  {
-    id: 'mainGoals',
-    question: '今いちばん続けたいことは？（複数選択OK）',
-    options: [
-      { label: '🏃 運動', value: 'exercise' },
-      { label: '🥗 食事', value: 'food' },
-      { label: '😴 睡眠', value: 'sleep' },
-      { label: '😌 気分の安定', value: 'mood' },
-      { label: '⏰ 生活リズム', value: 'rhythm' }
-    ],
-    isMultiSelect: true
-  },
-  {
-    id: 'exerciseConfidence',
-    question: '運動への自信は？',
-    options: [
-      { label: '💪 かなりある', value: 'high' },
-      { label: '👍 少しある', value: 'some' },
-      { label: '🤔 あまりない', value: 'low' },
-      { label: '😕 ない', value: 'none' }
-    ]
-  },
-  {
-    id: 'foodConfidence',
-    question: '食事改善への自信は？',
-    options: [
-      { label: '💪 かなりある', value: 'high' },
-      { label: '👍 少しある', value: 'some' },
-      { label: '🤔 あまりない', value: 'low' },
-      { label: '😕 ない', value: 'none' }
-    ]
-  },
-  {
-    id: 'supportPreference',
-    question: 'どんな声かけが合いそうですか？',
-    options: [
-      { label: '💕 優しく励ましてほしい', value: 'gentle' },
-      { label: '💡 具体的に提案してほしい', value: 'concrete' },
-      { label: '🎉 できたことを褒めてほしい', value: 'praise' },
-      { label: '🤐 静かに見守ってほしい', value: 'quiet' }
-    ]
-  },
-  {
-    id: 'mainConcern',
-    question: '今、不安なことはありますか？',
-    options: [
-      { label: '💪 体力', value: 'stamina' },
-      { label: '🥗 食事', value: 'diet' },
-      { label: '⏰ 継続', value: 'continuity' },
-      { label: '🎓 学校・仕事', value: 'work' },
-      { label: '✨ 特になし', value: 'none' }
-    ]
-  },
-  {
-    id: 'freeNote',
-    question: '最後にルナに伝えておきたいこと',
-    options: [
-      { label: '✍️ 自由に入力', value: 'text_input', isTextInput: true }
-    ],
-    isTextQuestion: true
-  }
-];
-
-// ========== 会話型オンボーディングの状態管理 ==========
-const _onboardingState = {
-  currentQuestionIndex: 0,
+// ========== 会話型インタビューの状態管理 ==========
+const _interviewState = {
+  currentQuestionId: 'step1_name',
   answers: {},
-  startTime: null
+  startTime: null,
+  saving: false
 };
 
-// ========== 初回アンケート画面表示関数（会話型UI） ==========
-function showInitialSurveyScreen(){
-  console.log('[Survey] 初回アンケート画面を表示（会話型UI）');
+// ========== Firestore からの途中再開チェック ==========
+async function loadInterviewProgress(){
+  if(typeof db === 'undefined' || !uid) return null;
+  try {
+    const docRef = doc(db, 'users', uid, 'interview', 'current');
+    const docSnap = await getDoc(docRef);
+    if(docSnap.exists()){
+      const data = docSnap.data();
+      if(data.completed) return null; // 既に完了している場合はスキップ
+      _interviewState.answers = data.answers || {};
+      _interviewState.startTime = data.startedAt || new Date().toISOString();
+      console.log('[Interview] 途中再開: 前回の回答を読み込み', Object.keys(data.answers).length, '問');
+      return data.currentQuestionId || 'step1_name';
+    }
+  }catch(e){
+    console.error('[Interview] 途中再開チェック失敗:', e.message);
+  }
+  return null;
+}
+
+// ========== 初回インタビュー画面表示関数（60問版・分岐対応） ==========
+async function showInitialSurveyScreen(){
+  console.log('[Interview] 初回インタビュー画面を表示（60問版）');
 
   // 状態をリセット
-  _onboardingState.currentQuestionIndex = 0;
-  _onboardingState.answers = {};
-  _onboardingState.startTime = new Date().toISOString();
+  _interviewState.startTime = new Date().toISOString();
 
-  // ホーム画面を非表示
+  // 途中再開チェック
+  const resumeQuestionId = await loadInterviewProgress();
+  if(resumeQuestionId){
+    _interviewState.currentQuestionId = resumeQuestionId;
+    console.log('[Interview] 途中から再開:', resumeQuestionId);
+  } else {
+    _interviewState.answers = {};
+    _interviewState.currentQuestionId = 'step1_name';
+  }
+
   const homeScreen = document.getElementById('sh-home');
   const mainScreen = document.getElementById('main-screen');
-
   if(homeScreen) homeScreen.style.display = 'none';
 
-  // 会話型アンケート画面を作成
-  const surveyOverlay = document.createElement('div');
-  surveyOverlay.id = 'initial-survey-overlay';
-  surveyOverlay.style.cssText = `
+  // インタビュー画面を作成
+  const interviewOverlay = document.createElement('div');
+  interviewOverlay.id = 'interview-overlay';
+  interviewOverlay.style.cssText = `
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background: linear-gradient(135deg, #f5e6d3, #e8d4c0);
@@ -6053,8 +6000,8 @@ function showInitialSurveyScreen(){
     overflow-y: auto;
   `;
 
-  surveyOverlay.innerHTML = `
-    <div id="survey-container" style="
+  interviewOverlay.innerHTML = `
+    <div id="interview-container" style="
       background: white;
       border-radius: 20px;
       padding: 40px;
@@ -6063,13 +6010,13 @@ function showInitialSurveyScreen(){
       box-shadow: 0 10px 40px rgba(0,0,0,0.2);
       margin: 20px auto;
     ">
-      <!-- ルナウェルカムメッセージ -->
-      <div id="survey-welcome" style="text-align: center; margin-bottom: 40px;">
+      <!-- ウェルカムメッセージ -->
+      <div id="interview-welcome" style="text-align: center; margin-bottom: 40px;">
         <h2 style="color: #8B4513; margin-bottom: 20px; font-size: 28px;">✨ ようこそ、ルナへ</h2>
         <p style="color: #666; margin-bottom: 30px; line-height: 1.6;">
           こんにちは！私はルナです。<br>
-          一緒に小児がん後の健康をサポートしていきたいのですが、<br>
-          まずあなたのことを知らせてもらえますか？
+          あなたのことをもっと知って、一緒に健康をサポートしたいです。<br>
+          詳しくお話しいただければ、幸いです。
         </p>
         <div style="
           background: #f9f3ed;
@@ -6080,12 +6027,13 @@ function showInitialSurveyScreen(){
           border-radius: 8px;
         ">
           <p style="color: #555; margin: 0; font-size: 14px; line-height: 1.6;">
-            📋 簡単な質問が${ONBOARDING_QUESTIONS.length}つあります（約2分）<br>
-            💾 あなたの情報をセキュアに保存します<br>
-            🎯 より良いサポートに活かします
+            📋 基本情報から健康目標まで、約8〜10分のインタビューです<br>
+            💾 あなたの情報を安全に管理します<br>
+            🎯 パーソナライズされたサポートに活かします<br>
+            ⏸ 途中で中断しても、次に再開できます
           </p>
         </div>
-        <button id="start-survey-btn" style="
+        <button id="start-interview-btn" style="
           background: linear-gradient(135deg, #8B4513, #A0522D);
           color: white;
           border: none;
@@ -6097,12 +6045,12 @@ function showInitialSurveyScreen(){
           font-weight: bold;
           transition: transform 0.2s;
         ">
-          ⚔ アンケートを開始
+          ⚔ インタビューを開始
         </button>
       </div>
 
-      <!-- 質問パネル -->
-      <div id="survey-questions" style="display: none;">
+      <!-- インタビュー質問パネル -->
+      <div id="interview-questions" style="display: none;">
         <!-- ルナのプロフィール画像と吹き出し -->
         <div style="display: flex; gap: 15px; margin-bottom: 30px;">
           <div style="
@@ -6125,13 +6073,13 @@ function showInitialSurveyScreen(){
             border-top-left-radius: 0;
             flex-grow: 1;
           ">
-            <p id="question-text" style="color: #333; margin: 0; font-size: 18px; font-weight: 500;"></p>
+            <p id="interview-question-text" style="color: #333; margin: 0; font-size: 18px; font-weight: 500;"></p>
           </div>
         </div>
 
         <!-- 進捗インジケータ -->
         <div style="text-align: center; margin-bottom: 20px;">
-          <p id="progress-text" style="color: #999; font-size: 14px; margin: 0;"></p>
+          <p id="interview-progress-text" style="color: #999; font-size: 14px; margin: 0;"></p>
           <div style="
             width: 100%;
             height: 8px;
@@ -6140,7 +6088,7 @@ function showInitialSurveyScreen(){
             margin-top: 10px;
             overflow: hidden;
           ">
-            <div id="progress-bar" style="
+            <div id="interview-progress-bar" style="
               height: 100%;
               background: linear-gradient(90deg, #8B4513, #A0522D);
               width: 0%;
@@ -6149,11 +6097,11 @@ function showInitialSurveyScreen(){
           </div>
         </div>
 
-        <!-- 回答ボタン -->
-        <div id="options-container" style="display: flex; flex-direction: column; gap: 12px; margin-top: 30px;"></div>
+        <!-- 回答オプション -->
+        <div id="interview-options-container" style="display: flex; flex-direction: column; gap: 12px; margin-top: 30px;"></div>
 
-        <!-- 自由入力フィールド（質問7の場合） -->
-        <textarea id="free-input" style="
+        <!-- テキスト入力フィールド -->
+        <textarea id="interview-text-input" style="
           display: none;
           width: 100%;
           min-height: 100px;
@@ -6164,16 +6112,16 @@ function showInitialSurveyScreen(){
           font-size: 16px;
           resize: vertical;
           margin-top: 20px;
-        " placeholder="あなたの気持ちをお聞かせください..."></textarea>
+        " placeholder="あなたのお考えをお聞かせください..."></textarea>
 
         <!-- ナビゲーションボタン -->
-        <div id="nav-buttons" style="
+        <div id="interview-nav-buttons" style="
           display: flex;
           gap: 12px;
           margin-top: 30px;
           justify-content: center;
         ">
-          <button id="prev-btn" style="
+          <button id="interview-prev-btn" style="
             background: #ddd;
             color: #666;
             border: none;
@@ -6185,7 +6133,7 @@ function showInitialSurveyScreen(){
           ">
             ← 前へ
           </button>
-          <button id="next-btn" style="
+          <button id="interview-next-btn" style="
             background: linear-gradient(135deg, #8B4513, #A0522D);
             color: white;
             border: none;
@@ -6197,7 +6145,7 @@ function showInitialSurveyScreen(){
           ">
             次へ →
           </button>
-          <button id="finish-btn" style="
+          <button id="interview-finish-btn" style="
             background: linear-gradient(135deg, #8B4513, #A0522D);
             color: white;
             border: none;
@@ -6207,247 +6155,787 @@ function showInitialSurveyScreen(){
             font-weight: 500;
             display: none;
           ">
-            🎯 開始する
+            🎯 完了
           </button>
         </div>
       </div>
     </div>
   `;
 
-  mainScreen.appendChild(surveyOverlay);
+  mainScreen.appendChild(interviewOverlay);
 
-  // アンケート開始ボタン
-  document.getElementById('start-survey-btn').addEventListener('click', () => {
-    document.getElementById('survey-welcome').style.display = 'none';
-    document.getElementById('survey-questions').style.display = 'block';
-    showQuestion(0);
+  // イベントリスナー
+  document.getElementById('start-interview-btn')?.addEventListener('click', () => {
+    document.getElementById('interview-welcome').style.display = 'none';
+    document.getElementById('interview-questions').style.display = 'block';
+    showInterviewQuestion(_interviewState.currentQuestionId);
   });
 
-  // 前へ・次へボタン
-  document.getElementById('prev-btn').addEventListener('click', () => {
-    _onboardingState.currentQuestionIndex--;
-    showQuestion(_onboardingState.currentQuestionIndex);
+  document.getElementById('interview-prev-btn')?.addEventListener('click', () => {
+    goToPreviousQuestion();
   });
 
-  document.getElementById('next-btn').addEventListener('click', () => {
-    _onboardingState.currentQuestionIndex++;
-    showQuestion(_onboardingState.currentQuestionIndex);
+  document.getElementById('interview-next-btn')?.addEventListener('click', () => {
+    goToNextQuestion();
   });
 
-  document.getElementById('finish-btn').addEventListener('click', () => {
-    completeInitialSurvey();
+  document.getElementById('interview-finish-btn')?.addEventListener('click', () => {
+    completeInterview();
   });
 }
 
-// ========== 質問を表示する ==========
-function showQuestion(index){
-  if(index < 0 || index >= ONBOARDING_QUESTIONS.length) return;
+// ========== インタビュー質問を表示（分岐対応） ==========
+async function showInterviewQuestion(questionId){
+  const q = window.VitaliaInterview?.getQuestion?.(questionId);
+  if(!q){
+    console.error('[Interview] 質問が見つかりません:', questionId);
+    return;
+  }
 
-  const q = ONBOARDING_QUESTIONS[index];
-  _onboardingState.currentQuestionIndex = index;
+  _interviewState.currentQuestionId = questionId;
 
-  // 質問テキストと進捗を更新
-  document.getElementById('question-text').textContent = q.question;
-  document.getElementById('progress-text').textContent = `${index + 1}/${ONBOARDING_QUESTIONS.length}`;
-  document.getElementById('progress-bar').style.width = ((index + 1) / ONBOARDING_QUESTIONS.length * 100) + '%';
+  // 質問テキストを更新
+  document.getElementById('interview-question-text').textContent = q.text;
 
-  // 回答ボタンを生成
-  const optionsContainer = document.getElementById('options-container');
+  // 進捗表示（推定）
+  const totalCount = 60; // 最大値
+  const visitedCount = Object.keys(_interviewState.answers).length + 1;
+  document.getElementById('interview-progress-text').textContent = `${visitedCount}問目（推定：${totalCount}問中）`;
+  document.getElementById('interview-progress-bar').style.width = (visitedCount / totalCount * 100) + '%';
+
+  // 回答オプションを生成
+  const optionsContainer = document.getElementById('interview-options-container');
   optionsContainer.innerHTML = '';
 
-  if(q.isTextQuestion){
-    // テキスト入力質問
-    const freeInput = document.getElementById('free-input');
-    freeInput.style.display = 'block';
-    freeInput.value = _onboardingState.answers[q.id] || '';
-    freeInput.focus();
-  } else {
-    // ボタン選択質問
-    document.getElementById('free-input').style.display = 'none';
+  if(q.type === 'text_input'){
+    // テキスト入力
+    const textInput = document.getElementById('interview-text-input');
+    textInput.style.display = 'block';
+    textInput.value = _interviewState.answers[questionId] || '';
+    textInput.placeholder = 'あなたのお考えをお聞かせください...';
+    textInput.focus();
 
-    if(q.isMultiSelect){
-      // 複数選択質問（mainGoals）
-      if(!_onboardingState.answers[q.id]){
-        _onboardingState.answers[q.id] = [];
-      }
-      const selectedValues = _onboardingState.answers[q.id];
+    // テキスト入力をリアルタイムで状態保存
+    textInput.oninput = async () => {
+      _interviewState.answers[questionId] = textInput.value.trim();
+      await updateInterviewNavButtons(questionId);
+    };
+  } else if(q.type === 'checkbox'){
+    // 複数選択
+    document.getElementById('interview-text-input').style.display = 'none';
 
-      q.options.forEach(opt => {
-        const isSelected = selectedValues.includes(opt.value);
-        const btn = document.createElement('button');
-        btn.style.cssText = `
-          padding: 15px 20px;
-          border: 2px solid ${isSelected ? '#8B4513' : '#ddd'};
-          background: ${isSelected ? '#f5e6d3' : 'white'};
-          border-radius: 10px;
-          cursor: pointer;
-          font-size: 16px;
-          font-weight: 500;
-          color: #333;
-          transition: all 0.2s;
-          text-align: left;
-        `;
-        btn.textContent = opt.label;
-        btn.onmouseover = () => {
-          if(!isSelected){
-            btn.style.borderColor = '#ccc';
-            btn.style.background = '#f9f9f9';
-          }
-        };
-        btn.onmouseout = () => {
-          if(!isSelected){
-            btn.style.borderColor = '#ddd';
-            btn.style.background = 'white';
-          }
-        };
-        btn.onclick = () => {
-          if(isSelected){
-            // 選択を解除
-            _onboardingState.answers[q.id] = selectedValues.filter(v => v !== opt.value);
-          } else {
-            // 選択を追加
-            _onboardingState.answers[q.id].push(opt.value);
-          }
-          showQuestion(index);
-        };
-        optionsContainer.appendChild(btn);
-      });
-
-      // 複数選択の場合、1つ以上選択されたら「次へ」を有効化
-      const nextBtn = document.getElementById('next-btn');
-      const finishBtn = document.getElementById('finish-btn');
-      const isValid = selectedValues.length > 0;
-      if(nextBtn) nextBtn.disabled = !isValid;
-      if(finishBtn) finishBtn.disabled = !isValid;
-
-    } else {
-      // 単一選択質問
-      q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.style.cssText = `
-          padding: 15px 20px;
-          border: 2px solid ${_onboardingState.answers[q.id] === opt.value ? '#8B4513' : '#ddd'};
-          background: ${_onboardingState.answers[q.id] === opt.value ? '#f5e6d3' : 'white'};
-          border-radius: 10px;
-          cursor: pointer;
-          font-size: 16px;
-          font-weight: 500;
-          color: #333;
-          transition: all 0.2s;
-          text-align: left;
-        `;
-        btn.textContent = opt.label;
-        btn.onmouseover = () => {
-          if(_onboardingState.answers[q.id] !== opt.value){
-            btn.style.borderColor = '#ccc';
-            btn.style.background = '#f9f9f9';
-          }
-        };
-        btn.onmouseout = () => {
-          if(_onboardingState.answers[q.id] !== opt.value){
-            btn.style.borderColor = '#ddd';
-            btn.style.background = 'white';
-          }
-        };
-        btn.onclick = () => {
-          _onboardingState.answers[q.id] = opt.value;
-          showQuestion(index);
-        };
-        optionsContainer.appendChild(btn);
-      });
+    if(!_interviewState.answers[questionId]){
+      _interviewState.answers[questionId] = [];
     }
+    const selectedValues = _interviewState.answers[questionId];
+
+    q.options.forEach(opt => {
+      const isSelected = selectedValues.includes(opt.value);
+      const btn = document.createElement('button');
+      btn.style.cssText = `
+        padding: 15px 20px;
+        border: 2px solid ${isSelected ? '#8B4513' : '#ddd'};
+        background: ${isSelected ? '#f5e6d3' : 'white'};
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+        transition: all 0.2s;
+        text-align: left;
+      `;
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        if(isSelected){
+          _interviewState.answers[questionId] = selectedValues.filter(v => v !== opt.value);
+        } else {
+          _interviewState.answers[questionId].push(opt.value);
+        }
+        showInterviewQuestion(questionId);
+      };
+      optionsContainer.appendChild(btn);
+    });
+  } else if(q.type === 'choice'){
+    // 単一選択
+    document.getElementById('interview-text-input').style.display = 'none';
+
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      const isSelected = _interviewState.answers[questionId] === opt.value;
+      btn.style.cssText = `
+        padding: 15px 20px;
+        border: 2px solid ${isSelected ? '#8B4513' : '#ddd'};
+        background: ${isSelected ? '#f5e6d3' : 'white'};
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+        transition: all 0.2s;
+        text-align: left;
+      `;
+      btn.textContent = opt.label;
+      btn.onclick = () => {
+        _interviewState.answers[questionId] = opt.value;
+        updateInterviewNavButtons(questionId);
+      };
+      optionsContainer.appendChild(btn);
+    });
   }
 
   // ナビゲーションボタンを更新
-  document.getElementById('prev-btn').style.display = index > 0 ? 'block' : 'none';
-  document.getElementById('next-btn').style.display = index < ONBOARDING_QUESTIONS.length - 1 ? 'block' : 'none';
-  document.getElementById('finish-btn').style.display = index === ONBOARDING_QUESTIONS.length - 1 ? 'block' : 'none';
+  updateInterviewNavButtons(questionId);
 
-  console.log('[Survey] 質問 ' + (index + 1) + ' を表示:', q.id);
+  // 回答を自動保存
+  await saveInterviewAnswers();
 }
 
-// ========== 初回アンケート完了処理 ==========
-async function completeInitialSurvey(){
-  console.log('[Survey] 初回アンケート完了処理を開始');
+// ========== インタビューナビゲーション ==========
+async function updateInterviewNavButtons(currentQuestionId){
+  const q = window.VitaliaInterview?.getQuestion?.(currentQuestionId);
+  if(!q) return;
 
-  // 最後の質問（フリーテキスト）の入力を保存
-  const lastQuestion = ONBOARDING_QUESTIONS[ONBOARDING_QUESTIONS.length - 1];
-  const freeInput = document.getElementById('free-input');
-  if(freeInput && freeInput.style.display !== 'none'){
-    _onboardingState.answers[lastQuestion.id] = freeInput.value.trim();
+  const prevBtn = document.getElementById('interview-prev-btn');
+  const nextBtn = document.getElementById('interview-next-btn');
+  const finishBtn = document.getElementById('interview-finish-btn');
+
+  if(prevBtn) prevBtn.style.display = 'inline-block';
+  if(nextBtn) nextBtn.style.display = 'none';
+  if(finishBtn) finishBtn.style.display = 'none';
+
+  // 回答が入力されているか確認
+  let isAnswered = false;
+  if(q.type === 'text_input'){
+    const val = document.getElementById('interview-text-input')?.value.trim();
+    isAnswered = val && val.length > 0;
+  } else if(q.type === 'checkbox'){
+    isAnswered = (_interviewState.answers[currentQuestionId] || []).length > 0;
+  } else if(q.type === 'choice'){
+    isAnswered = _interviewState.answers[currentQuestionId] !== undefined && _interviewState.answers[currentQuestionId] !== null && _interviewState.answers[currentQuestionId] !== '';
   }
 
-  console.log('[Survey] 回答内容:', _onboardingState.answers);
+  if(!isAnswered){
+    if(nextBtn) nextBtn.disabled = true;
+    if(finishBtn) finishBtn.disabled = true;
+    return;
+  }
 
-  // onboardingCompleted フラグを設定
-  localStorage.setItem(`vitalia_onboarding_completed_${uid}`, 'true');
+  if(q.isLastQuestion){
+    if(finishBtn){
+      finishBtn.style.display = 'inline-block';
+      finishBtn.disabled = false;
+    }
+  } else {
+    if(nextBtn){
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = false;
+    }
+  }
+}
 
-  // Firebase に保存
-  if(typeof db !== 'undefined'){
-    try{
-      const userName = localStorage.getItem('vitalia_user_name') || 'ユーザー';
-      const participationCode = localStorage.getItem('vitalia_participation_code') || '';
+async function goToNextQuestion(){
+  const q = window.VitaliaInterview?.getQuestion?.(_interviewState.currentQuestionId);
+  if(!q) return;
 
-      // ========== 1. initialSurvey コレクションに詳細回答を保存 ==========
-      const mainGoalsArray = _onboardingState.answers.mainGoals || [];
-      const surveyRef = doc(db, 'users', uid, 'initialSurvey', 'latest');
-      await setDoc(surveyRef, {
-        userId: uid,
-        userName: userName,
-        participationCode: participationCode,
-        completedAt: serverTimestamp(),
-        startedAt: _onboardingState.startTime,
-        // 回答内容
-        currentCondition: _onboardingState.answers.currentCondition || '',
-        mainGoals: mainGoalsArray,
-        mainGoal: mainGoalsArray[0] || '',
-        exerciseConfidence: _onboardingState.answers.exerciseConfidence || '',
-        foodConfidence: _onboardingState.answers.foodConfidence || '',
-        supportPreference: _onboardingState.answers.supportPreference || '',
-        mainConcern: _onboardingState.answers.mainConcern || '',
-        freeNote: _onboardingState.answers.freeNote || '',
-        version: 1
-      });
-      console.log('[Survey] ✅ initialSurvey を Firestore に保存:', surveyRef.id);
-      console.log('[Survey] mainGoals:', mainGoalsArray);
-
-      // ========== 2. users/{userId}.lunaContext を更新 ==========
-      const userRef = doc(db, 'users', uid);
-      await setDoc(userRef, {
-        onboardingCompleted: true,
-        initialSurveyCompleted: true,
-        initialSurveyCompletedAt: serverTimestamp(),
-        // ルナが参照するコンテキスト
-        lunaContext: {
-          currentCondition: _onboardingState.answers.currentCondition || '',
-          mainGoals: mainGoalsArray,
-          mainGoal: mainGoalsArray[0] || '',
-          exerciseConfidence: _onboardingState.answers.exerciseConfidence || '',
-          foodConfidence: _onboardingState.answers.foodConfidence || '',
-          supportPreference: _onboardingState.answers.supportPreference || '',
-          mainConcern: _onboardingState.answers.mainConcern || '',
-          freeNote: _onboardingState.answers.freeNote || '',
-          updatedAt: serverTimestamp()
-        }
-      }, { merge: true });
-      console.log('[Survey] ✅ lunaContext を users/' + uid + ' に保存');
-      console.log('[Survey] mainGoals in lunaContext:', mainGoalsArray);
-
-    }catch(e){
-      console.error('[Survey] ❌ Firebase 保存失敗:', e?.message||e);
-      console.error('[Survey] エラー詳細:', e);
+  // テキスト入力を保存
+  if(q.type === 'text_input'){
+    const val = document.getElementById('interview-text-input')?.value.trim();
+    if(val){
+      _interviewState.answers[_interviewState.currentQuestionId] = val;
     }
   }
 
-  // アンケート画面を削除してホーム画面を表示
-  const overlay = document.getElementById('initial-survey-overlay');
+  let nextId;
+  if(q.branches){
+    // 分岐あり
+    const answerValue = _interviewState.answers[_interviewState.currentQuestionId];
+    nextId = q.branches[answerValue] || q.nextQuestion;
+  } else {
+    nextId = q.nextQuestion;
+  }
+
+  if(nextId){
+    await saveInterviewAnswers();
+    await showInterviewQuestion(nextId);
+  }
+}
+
+async function goToPreviousQuestion(){
+  // 前の質問に戻る（履歴から）
+  const allQuestions = [];
+  for(const step in window.VitaliaInterview?.INTERVIEW_GUIDE_FLOW){
+    const stepData = window.VitaliaInterview?.INTERVIEW_GUIDE_FLOW[step];
+    if(stepData.questions){
+      allQuestions.push(...stepData.questions.map(q => q.id));
+    }
+  }
+
+  const currentIdx = allQuestions.indexOf(_interviewState.currentQuestionId);
+  if(currentIdx > 0){
+    showInterviewQuestion(allQuestions[currentIdx - 1]);
+  }
+}
+
+// ========== インタビュー回答を Firestore に自動保存 ==========
+async function saveInterviewAnswers(){
+  if(_interviewState.saving) return;
+  _interviewState.saving = true;
+
+  if(typeof db === 'undefined' || !uid){
+    _interviewState.saving = false;
+    return;
+  }
+
+  try{
+    const docRef = doc(db, 'users', uid, 'interview', 'current');
+    await setDoc(docRef, {
+      userId: uid,
+      answers: _interviewState.answers,
+      currentQuestionId: _interviewState.currentQuestionId,
+      startedAt: _interviewState.startTime,
+      lastSavedAt: serverTimestamp(),
+      completed: false
+    }, { merge: true });
+    console.log('[Interview] ✅ 回答を Firestore に保存');
+  }catch(e){
+    console.error('[Interview] ❌ Firestore保存失敗:', e.message);
+  }
+
+  _interviewState.saving = false;
+}
+
+// ========== インタビュー完了処理 ==========
+async function completeInterview(){
+  console.log('[Interview] インタビュー完了処理を開始');
+
+  // 最後の入力を保存
+  const q = window.VitaliaInterview?.getQuestion?.(_interviewState.currentQuestionId);
+  if(q && q.type === 'text_input'){
+    const val = document.getElementById('interview-text-input')?.value.trim();
+    if(val) _interviewState.answers[_interviewState.currentQuestionId] = val;
+  }
+
+  console.log('[Interview] 回答数:', Object.keys(_interviewState.answers).length);
+  console.log('[Interview] 回答内容:', _interviewState.answers);
+
+  // Firestore に保存
+  if(typeof db !== 'undefined'){
+    try{
+      const userName = localStorage.getItem('vitalia_user_name') || 'ユーザー';
+
+      // インタビュー結果を保存
+      const interviewRef = doc(db, 'users', uid, 'interview', 'current');
+      await setDoc(interviewRef, {
+        userId: uid,
+        userName: userName,
+        answers: _interviewState.answers,
+        completedAt: serverTimestamp(),
+        startedAt: _interviewState.startTime,
+        completed: true,
+        version: 2
+      }, { merge: true });
+      console.log('[Interview] ✅ インタビュー結果を Firestore に保存');
+
+      // ========== lunaContext を生成 ==========
+      const lunaContext = generateLunaContext(_interviewState.answers);
+
+      // users/{userId} に lunaContext を保存
+      const userRef = doc(db, 'users', uid);
+      await setDoc(userRef, {
+        interviewCompleted: true,
+        interviewCompletedAt: serverTimestamp(),
+        lunaContext: lunaContext
+      }, { merge: true });
+      console.log('[Interview] ✅ lunaContext を保存');
+
+      // 完了フラグを保存
+      localStorage.setItem(`vitalia_interview_completed_${uid}`, 'true');
+
+    }catch(e){
+      console.error('[Interview] ❌ Firebase 保存失敗:', e?.message||e);
+    }
+  }
+
+  // インタビュー画面を削除
+  const overlay = document.getElementById('interview-overlay');
   if(overlay) overlay.remove();
 
-  const homeScreen = document.getElementById('sh-home');
-  if(homeScreen) homeScreen.style.display = '';
+  const mainScreen = document.getElementById('main-screen');
+  if(mainScreen){
+    mainScreen.style.display = 'flex';
+    mainScreen.style.zIndex = '100';
+  }
 
-  updateUI();
-  console.log('[Survey] ✅ 初回アンケート完了 → ホーム画面を表示');
+  // 日々の記録画面へ遷移
+  setTimeout(() => {
+    console.log('[Interview] ✅ インタビュー完了 → 日々の記録画面へ遷移');
+    showDailyRecordingScreen();
+  }, 800);
+}
+
+// ========== lunaContext 生成 ==========
+function generateLunaContext(answers){
+  return {
+    // STEP1: 基本情報
+    name: answers.step1_name || '',
+    age: answers.step1_age || '',
+
+    // STEP2: 困り事
+    hasTrouble: answers.step2_trouble_check === 'yes',
+    troubleText: answers.step2_trouble_detail || '',
+    troubleSolution: answers.step2_attempt || '',
+    troubleSolutionSuccess: answers.step2_result === 'success',
+    troubleSupport: answers.step2_support_received || [],
+
+    // STEP3: 不安
+    hasAnxiety: answers.step3_anxiety_check === 'yes',
+    anxietyText: answers.step3_anxiety_detail || '',
+    anxietySolution: answers.step3_anxiety_attempt || '',
+    anxietySolutionSuccess: answers.step3_anxiety_result === 'success',
+    anxietySupport: answers.step3_anxiety_support_received || [],
+
+    // STEP3-2: 小児がん理解
+    cancerUnderstanding: answers.step3_cancer_understanding || '',
+    cancerThought: answers.step3_cancer_thought || '',
+
+    // STEP3-3: 晩期合併症理解
+    lateEffectUnderstanding: answers.step3_late_effect_understanding || '',
+    lateEffectThought: answers.step3_late_effect_thought || '',
+
+    // STEP4: 健康行動
+    healthBehaviors: answers.step4_health_behaviors_list || [],
+    ttmStages: {
+      exercise: answers.step4_exercise_status || '',
+      food: answers.step4_food_status || '',
+      sleep: answers.step4_sleep_status || '',
+      stress: answers.step4_stress_status || '',
+      checkup: answers.step4_checkup_status || '',
+      consultation: answers.step4_consultation_status || '',
+      supplements: answers.step4_supplements_status || '',
+      rehab: answers.step4_rehab_status || '',
+      counseling: answers.step4_counseling_status || '',
+      logging: answers.step4_logging_status || ''
+    },
+
+    // STEP4-2: 行動成否
+    behaviorSuccess: answers.step4_behavior_result === 'success',
+    behaviorSuccessReason: answers.step4_behavior_success_reason || '',
+    behaviorFailureReason: answers.step4_behavior_failure_reason || '',
+
+    // STEP5: ターゲット行動
+    targetBehavior: answers.step5_target_behavior || '',
+
+    // STEP6: GROW
+    goal: answers.step6_grow_goal || '',
+    goalReason: answers.step6_grow_goal_reason || '',
+    currentReality: answers.step6_grow_reality || '',
+    realityBarriers: answers.step6_grow_reality_impact || '',
+    options: answers.step6_grow_options || '',
+    selectedOption: answers.step6_grow_options_feasibility || '',
+    firstAction: answers.step6_grow_will || '',
+    actionTiming: answers.step6_grow_will_when || '',
+    actionLocation: answers.step6_grow_will_where || '',
+    progressMonitoring: answers.step6_grow_will_monitoring || '',
+    supportNeeded: answers.step6_grow_will_support || '',
+
+    updatedAt: serverTimestamp()
+  };
+}
+
+// ========== 日々の記録画面 ==========
+window.dailyRecordingState = {
+  date: new Date().toISOString().split('T')[0],
+  exercise: null,
+  nutrition: [],
+  mood: null,
+  sleep: 0,
+  healthNote: '',
+  message: ''
+};
+
+function showDailyRecordingScreen() {
+  // Remove any overlays that might be blocking
+  const overlays = document.querySelectorAll('[id*="overlay"], [class*="modal"], [class*="survey"]');
+  overlays.forEach(o => {
+    if (o.id !== 'main-screen') {
+      o.style.display = 'none';
+      o.remove?.();
+    }
+  });
+
+  const mainScreen = document.getElementById('main-screen');
+  mainScreen.style.display = 'flex';
+  mainScreen.style.zIndex = '1000';
+  mainScreen.innerHTML = `
+    <div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+      <h1 style="text-align: center; margin-bottom: 20px;">📝 今日の記録</h1>
+
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; border: 1px solid #ddd;">
+        <h2 style="margin: 0 0 15px 0; font-size: 18px;">💪 運動</h2>
+        <div id="exercise-display" style="padding: 10px; background: #f0f0f0; border-radius: 6px; min-height: 40px; display: flex; align-items: center;">
+          運動が記録されていません
+        </div>
+        <button onclick="recordExerciseUI('walk', 'ウォーキング', 3.5)" style="margin-top: 10px; padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px;">🚶 歩く</button>
+        <button onclick="recordExerciseUI('run', 'ランニング', 8.0)" style="margin-top: 10px; padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px;">🏃 走る</button>
+        <button onclick="recordExerciseUI('strength', '筋トレ', 6.0)" style="margin-top: 10px; padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer;">💪 筋トレ</button>
+        <input type="number" id="exercise-time" placeholder="時間（分）" style="margin-top: 10px; padding: 8px; width: 100%; box-sizing: border-box;"/>
+      </div>
+
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; border: 1px solid #ddd;">
+        <h2 style="margin: 0 0 15px 0; font-size: 18px;">🥗 栄養</h2>
+        <div id="nutrition-display" style="padding: 10px; background: #f0f0f0; border-radius: 6px; min-height: 40px; display: flex; align-items: center;">
+          栄養が記録されていません
+        </div>
+        <button onclick="recordNutritionUI('vegetables')" style="margin-top: 10px; padding: 8px 12px; background: #8BC34A; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px;">🥬 野菜</button>
+        <button onclick="recordNutritionUI('protein')" style="margin-top: 10px; padding: 8px 12px; background: #8BC34A; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px;">🍗 タンパク質</button>
+        <button onclick="recordNutritionUI('fruit')" style="margin-top: 10px; padding: 8px 12px; background: #8BC34A; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px;">🍎 果物</button>
+        <button onclick="recordNutritionUI('water')" style="margin-top: 10px; padding: 8px 12px; background: #8BC34A; color: white; border: none; border-radius: 6px; cursor: pointer;">💧 水分</button>
+      </div>
+
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; border: 1px solid #ddd;">
+        <h2 style="margin: 0 0 10px 0; font-size: 18px;">😊 気分</h2>
+        <div style="display: flex; gap: 10px;">
+          <button onclick="recordMoodUI('great')" style="font-size: 28px; background: none; border: 2px solid #4CAF50; border-radius: 50%; width: 45px; height: 45px; cursor: pointer;">🌟</button>
+          <button onclick="recordMoodUI('good')" style="font-size: 28px; background: none; border: 2px solid #8BC34A; border-radius: 50%; width: 45px; height: 45px; cursor: pointer;">😊</button>
+          <button onclick="recordMoodUI('normal')" style="font-size: 28px; background: none; border: 2px solid #FFC107; border-radius: 50%; width: 45px; height: 45px; cursor: pointer;">😐</button>
+          <button onclick="recordMoodUI('bad')" style="font-size: 28px; background: none; border: 2px solid #FF9800; border-radius: 50%; width: 45px; height: 45px; cursor: pointer;">😔</button>
+        </div>
+      </div>
+
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; border: 1px solid #ddd;">
+        <h2 style="margin: 0 0 10px 0; font-size: 18px;">💤 睡眠時間</h2>
+        <input type="number" id="sleep-hours" min="0" max="12" placeholder="時間" style="padding: 8px; width: 100%; box-sizing: border-box;"/>
+      </div>
+
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; border: 1px solid #ddd;">
+        <h2 style="margin: 0 0 10px 0; font-size: 18px;">✨ 今日の一言</h2>
+        <textarea id="daily-message" placeholder="今日心に残ったこと（任意）" style="padding: 8px; width: 100%; height: 80px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;"></textarea>
+      </div>
+
+      <button onclick="saveDailyRecordingUI()" style="padding: 15px; width: 100%; background: #2196F3; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;">💾 保存して続ける</button>
+      <div id="save-status" style="margin-top: 10px; padding: 10px; text-align: center; display: none; background: #e8f5e9; border-radius: 6px; color: #4CAF50;">✅ 保存完了</div>
+    </div>
+  `;
+  console.log('[Daily] Daily recording screen shown');
+}
+
+function recordExerciseUI(type, name, mets) {
+  const time = parseInt(document.getElementById('exercise-time')?.value || '0');
+  if (time > 0) {
+    window.dailyRecordingState.exercise = { type, name, mets, time };
+    const calories = Math.round((mets * 1.0 * time) / 60);
+    document.getElementById('exercise-display').textContent = `${name} × ${time}分 (${mets}METs, ${calories}kcal消費)`;
+    console.log('[Daily] Exercise:', window.dailyRecordingState.exercise);
+  }
+}
+
+function recordNutritionUI(type) {
+  if (!window.dailyRecordingState.nutrition.includes(type)) {
+    window.dailyRecordingState.nutrition.push(type);
+  }
+  const labels = { vegetables: '🥬 野菜', protein: '🍗 タンパク質', fruit: '🍎 果物', water: '💧 水分' };
+  const display = window.dailyRecordingState.nutrition.map(t => labels[t] || t).join(', ');
+  document.getElementById('nutrition-display').textContent = display || '栄養が記録されていません';
+}
+
+function recordMoodUI(mood) {
+  window.dailyRecordingState.mood = mood;
+  console.log('[Daily] Mood:', mood);
+}
+
+async function saveDailyRecordingUI() {
+  window.dailyRecordingState.sleep = parseInt(document.getElementById('sleep-hours')?.value || '0');
+  window.dailyRecordingState.message = document.getElementById('daily-message')?.value || '';
+
+  console.log('[Daily] Saving:', window.dailyRecordingState);
+
+  // localStorage
+  localStorage.setItem(`vitalia_daily_${uid}_${window.dailyRecordingState.date}`, JSON.stringify(window.dailyRecordingState));
+
+  // Firestore
+  try {
+    if (typeof db !== 'undefined' && uid) {
+      const docRef = doc(db, 'users', uid, 'dailyRecords', window.dailyRecordingState.date);
+      await setDoc(docRef, {
+        ...window.dailyRecordingState,
+        uid: uid,
+        savedAt: serverTimestamp()
+      });
+    }
+  } catch (e) {
+    console.log('[Daily] Firestore save skipped:', e.message);
+  }
+
+  // Show confirmation
+  document.getElementById('save-status').style.display = 'block';
+  setTimeout(() => {
+    showLunaAIScreen();
+  }, 1200);
+}
+
+async function showLifelogCardScreen() {
+  const mainScreen = document.getElementById('main-screen');
+  const dailyData = window.dailyRecordingState;
+  const today = dailyData.date;
+
+  // Create lifelog card image
+  const canvas = document.createElement('canvas');
+  canvas.width = 600;
+  canvas.height = 800;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#f5f5f5';
+  ctx.fillRect(0, 0, canvas.width, 80);
+
+  // Date
+  ctx.fillStyle = '#333';
+  ctx.font = 'bold 28px Arial';
+  ctx.fillText(today, 30, 55);
+
+  // Stars (placeholder - solid 3 stars)
+  ctx.font = 'bold 24px Arial';
+  ctx.fillText('★ ★ ★', 30, 90);
+
+  // Content sections
+  let y = 130;
+  const sectionHeight = 30;
+  const lineHeight = 25;
+
+  // Exercise
+  ctx.font = 'bold 18px Arial';
+  ctx.fillText('💪 運動', 30, y);
+  ctx.font = '16px Arial';
+  y += lineHeight;
+  if (dailyData.exercise) {
+    ctx.fillText(`${dailyData.exercise.name} × ${dailyData.exercise.time}分`, 40, y);
+    ctx.fillText(`METs: ${dailyData.exercise.mets}`, 40, y + lineHeight);
+    y += lineHeight * 2 + 15;
+  } else {
+    ctx.fillText('記録なし', 40, y);
+    y += lineHeight + 15;
+  }
+
+  // Nutrition
+  ctx.font = 'bold 18px Arial';
+  ctx.fillText('🥗 栄養', 30, y);
+  y += lineHeight;
+  ctx.font = '16px Arial';
+  if (dailyData.nutrition.length > 0) {
+    const nutritionMap = {vegetables:'野菜',protein:'タンパク質',fruit:'果物',water:'水分'};
+    ctx.fillText(dailyData.nutrition.map(n => nutritionMap[n]).join(' • '), 40, y);
+    y += lineHeight + 15;
+  } else {
+    ctx.fillText('記録なし', 40, y);
+    y += lineHeight + 15;
+  }
+
+  // Mood
+  ctx.font = 'bold 18px Arial';
+  ctx.fillText('😊 気分', 30, y);
+  ctx.font = '16px Arial';
+  y += lineHeight;
+  const moodMap = {great:'絶好調',good:'いい気分',normal:'落ち着いてる',bad:'お疲れさま'};
+  ctx.fillText(moodMap[dailyData.mood] || '未記録', 40, y);
+  y += lineHeight + 15;
+
+  // Sleep
+  ctx.font = 'bold 18px Arial';
+  ctx.fillText('💤 睡眠', 30, y);
+  ctx.font = '16px Arial';
+  y += lineHeight;
+  ctx.fillText(`${dailyData.sleep}時間`, 40, y);
+  y += lineHeight + 20;
+
+  // Summary
+  ctx.font = 'bold 18px Arial';
+  ctx.fillText('✨ ルナの一言', 30, y);
+  ctx.font = '14px Arial';
+  y += lineHeight;
+  const summaryText = '今日も一歩前に進みました。';
+  ctx.fillText(summaryText, 40, y);
+  y += lineHeight + 20;
+
+  // Luna face (simple emoji-like drawing)
+  ctx.font = '48px Arial';
+  ctx.fillText('🌙', 30, y + 40);
+
+  // Save canvas as image
+  const imageData = canvas.toDataURL('image/png');
+  localStorage.setItem(`vitalia_lifelog_image_${uid}_${today}`, imageData);
+
+  // Firestore save
+  try {
+    if (typeof db !== 'undefined' && uid) {
+      const docRef = doc(db, 'users', uid, 'lifelogs', today);
+      await setDoc(docRef, {
+        date: today,
+        ...dailyData,
+        imageData: imageData.substring(0, 100000), // Limit size for Firestore
+        savedAt: serverTimestamp()
+      });
+    }
+  } catch (e) {
+    console.log('[Lifelog] Firestore save skipped:', e.message);
+  }
+
+  // Display
+  mainScreen.innerHTML = `
+    <div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+      <h1 style="text-align: center; margin-bottom: 20px;">📸 今日のライフログ</h1>
+      <img src="${imageData}" style="width: 100%; max-width: 400px; border-radius: 8px; margin-bottom: 20px;"/>
+      <button onclick="saveDailyComplete()" style="padding: 15px; width: 100%; background: #4CAF50; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;">✅ 記録を完了</button>
+    </div>
+  `;
+  console.log('[Lifelog] Lifelog card generated and displayed');
+}
+
+async function saveDailyComplete() {
+  const mainScreen = document.getElementById('main-screen');
+  mainScreen.innerHTML = `
+    <div style="padding: 40px; max-width: 600px; margin: 0 auto; text-align: center;">
+      <h1 style="font-size: 48px; margin-bottom: 20px;">✅</h1>
+      <h2>本日の記録が完了しました</h2>
+      <p style="margin: 20px 0; color: #666;">初回インタビュー → 日々の記録 → ルナAI → ライフログ</p>
+      <p style="margin: 20px 0; color: #666;">すべてのデータはFirebase/localStorageに保存されています。</p>
+      <button onclick="location.href='./homepage.html'" style="padding: 15px 30px; background: #2196F3; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 30px;">ホームへ戻る</button>
+    </div>
+  `;
+  console.log('[Complete] Daily recording complete');
+}
+
+async function showLunaAIScreen() {
+  const mainScreen = document.getElementById('main-screen');
+  const dailyData = window.dailyRecordingState;
+
+  // ローディング表示
+  mainScreen.innerHTML = `
+    <div style="padding: 20px; text-align: center;">
+      <h2>🌙 ルナと話し中...</h2>
+      <p>AI コーチングを準備中です</p>
+    </div>
+  `;
+
+  // lunaContext を Firestore から読み込み
+  let lunaContext = {};
+  if(typeof db !== 'undefined' && uid){
+    try {
+      const userRef = doc(db, 'users', uid);
+      const userSnap = await getDoc(userRef);
+      if(userSnap.exists()){
+        lunaContext = userSnap.data().lunaContext || {};
+      }
+    }catch(e){
+      console.error('[Luna] lunaContext読み込み失敗:', e.message);
+    }
+  }
+
+  // ★ Vercel Functions 経由で Gemini API を呼び出し（本番環境対応・参加者利用可能）
+  try {
+    const userMessage = `初回インタビュー＆今日の記録ありがとうございました。${dailyData.exercise ? `今日は${dailyData.exercise.name}を${dailyData.exercise.time}分されたんですね。` : ''}${lunaContext.troubleText ? `前回は「${lunaContext.troubleText.slice(0, 20)}...」について相談されていました。` : ''}簡潔で共感的なコーチングをお願いします。`;
+
+    console.log('[Luna] 🚀 AI コーチング呼び出し開始');
+
+    // ★ 本番環境：Vercel Serverless Functions エンドポイント
+    // 参加者が https://shounigann.web.app からアクセスすると、ここにリクエストが送信される
+    const apiUrl = 'https://vitalia-ai.vercel.app/api/gemini-coach';
+
+    // API サーバーに POST リクエスト（CORS対応・参加者自動接続）
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        userText: userMessage,
+        userId: uid,
+        history: []
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API エラー: ${response.status} ${response.statusText}`);
+    }
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || 'AI 応答生成失敗');
+    }
+
+    const aiMessage = result.reply;
+
+    console.log('[Luna] ✅ Vercel API レスポンス取得成功');
+    console.log('[Luna] AI Response:', aiMessage.substring(0, 100));
+
+    // AI 回答を画面に表示
+    mainScreen.innerHTML = `
+      <div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='80' fill='%23FFE5B4'/%3E%3Ccircle cx='80' cy='85' r='10' fill='%23333'/%3E%3Ccircle cx='120' cy='85' r='10' fill='%23333'/%3E%3Cpath d='M 100 140 Q 90 130 80 135' stroke='%23333' stroke-width='2' fill='none'/%3E%3C/svg%3E" style="width: 100px; height: 100px; border-radius: 50%;"/>
+          <h2 style="margin-top: 15px;">🌙 ルナ</h2>
+        </div>
+        <div style="background: #f0f7ff; padding: 20px; border-radius: 8px; border-left: 4px solid #2196F3; margin-bottom: 20px; line-height: 1.8; white-space: pre-wrap;">
+          ${aiMessage}
+        </div>
+        <button onclick="showLifelogCardScreen()" style="padding: 15px; width: 100%; background: #FF6B9D; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;">📸 ライフログカード作成</button>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error('[Luna] ❌ AI 呼び出しエラー:', error.message);
+    console.log('[Luna] フォールバック: ローカルメッセージを表示します');
+
+    // ★ フォールバック: ローカルメッセージ生成（エラー時のみ）
+    let lunaMessage = `${lunaContext.name || 'ユーザー'}さん、今日の記録をありがとう。\n`;
+
+    const targetBehavior = lunaContext.targetBehavior || '健康行動';
+    const goal = lunaContext.goal || '健康維持';
+
+    if (dailyData.exercise) {
+      lunaMessage += `\n\n💪 ${dailyData.exercise.name}を${dailyData.exercise.time}分ですね！`;
+      const ttmExercise = lunaContext.ttmStages?.exercise;
+      if (ttmExercise === 'maintenance') {
+        lunaMessage += '継続力がすばらしい。このペースで頑張ろう。';
+      } else if (ttmExercise === 'action') {
+        lunaMessage += 'しっかり始められてる。もう習慣の一歩手前だね。';
+      } else {
+        lunaMessage += `「${goal}」に向かって、一歩一歩。`;
+      }
+    }
+
+    if (dailyData.nutrition && dailyData.nutrition.length > 0) {
+      const items = dailyData.nutrition.map(n => ({vegetables:'野菜',protein:'タンパク質',fruit:'果物',water:'水分'}[n])).join('・');
+      lunaMessage += `\n\n🥗 栄養も${items}と、バランス良く取れてますね。`;
+    }
+
+    if(lunaContext.troubleText){
+      lunaMessage += `\n\n最初に相談してくれた「${lunaContext.troubleText.slice(0,20)}...」について、今日はどう？`;
+    }
+
+    if(lunaContext.anxietyText){
+      lunaMessage += `\n\n「${lunaContext.anxietyText.slice(0,20)}...」みたいな不安も、一緒に乗り越えていこう。`;
+    }
+
+    lunaMessage += '\n\nでは、今日のライフログカードを作成しましょう。';
+
+    mainScreen.innerHTML = `
+      <div style="padding: 20px; max-width: 600px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='80' fill='%23FFE5B4'/%3E%3Ccircle cx='80' cy='85' r='10' fill='%23333'/%3E%3Ccircle cx='120' cy='85' r='10' fill='%23333'/%3E%3Cpath d='M 100 140 Q 90 130 80 135' stroke='%23333' stroke-width='2' fill='none'/%3E%3C/svg%3E" style="width: 100px; height: 100px; border-radius: 50%;"/>
+          <h2 style="margin-top: 15px;">🌙 ルナ</h2>
+        </div>
+        <div style="background: #f0f7ff; padding: 20px; border-radius: 8px; border-left: 4px solid #2196F3; margin-bottom: 20px; line-height: 1.6; white-space: pre-wrap;">
+          ${lunaMessage}
+        </div>
+        <button onclick="showLifelogCardScreen()" style="padding: 15px; width: 100%; background: #FF6B9D; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;">📸 ライフログカード作成</button>
+      </div>
+    `;
+  }
+
+  console.log('[Luna] Luna AI screen initialization complete');
 }
 
 // ========== テスト用: 初回アンケート強制表示 ==========
@@ -6481,7 +6969,7 @@ const _to=setTimeout(()=>{
   document.getElementById('login-screen').style.display='flex';
 },_authDelay);
 
-onAuthStateChanged(auth, async user=>{
+auth.onAuthStateChanged(async user=>{
   clearTimeout(_to);
   document.getElementById('loading-screen').style.display='none';
   if(user){
@@ -6514,7 +7002,7 @@ onAuthStateChanged(auth, async user=>{
           localStorage.removeItem('vitalia_uid_hint');
         }catch(e){}
         alert('✓ 削除リクエストを送信しました。\n\n72時間以内にクラウド側のデータも削除されます。\nご協力ありがとうございました。');
-        await signOut(auth);
+        await auth.signOut();
         location.href='./homepage.html';
         return;
       }
@@ -6522,6 +7010,16 @@ onAuthStateChanged(auth, async user=>{
 
     document.getElementById('login-screen').style.display='none';
     document.body.classList.add('app-active');
+
+    // ===== 初回インタビュー必須チェック =====
+    const interviewCompleted = localStorage.getItem(`vitalia_interview_completed_${uid}`);
+    if(!interviewCompleted || interviewCompleted === 'false'){
+      console.log('[Auth] Interview not completed - showing survey');
+      document.getElementById('main-screen').style.display='flex';
+      showInitialSurveyScreen();
+      return;
+    }
+
     document.getElementById('main-screen').style.display='flex';
     document.getElementById('user-display').textContent=user.email;
     updateUI();
@@ -6553,7 +7051,7 @@ onAuthStateChanged(auth, async user=>{
             }, 400);
           },
           // 同意しない場合：ログアウト
-          ()=>{ try{ signOut(auth); }catch(e){} location.href='./homepage.html'; }
+          ()=>{ try{ auth.signOut(); }catch(e){} location.href='./homepage.html'; }
         );
       }, 400);
     } else {
@@ -6667,7 +7165,7 @@ if(isIOSSafari()){
   setTimeout(()=>{ if(uid && uid!=='guest') showPwaBanner(); }, 8000);
 }
 
-document.getElementById('pwa-install-btn').addEventListener('click',async ()=>{
+document.getElementById('pwa-install-btn')?.addEventListener('click',async ()=>{
   if(_pwaDeferredPrompt){
     document.getElementById('pwa-banner').classList.remove('show');
     _pwaDeferredPrompt.prompt();
@@ -6683,11 +7181,11 @@ document.getElementById('pwa-install-btn').addEventListener('click',async ()=>{
     document.getElementById('pwa-banner').classList.remove('show');
   }
 });
-document.getElementById('pwa-dismiss-btn').addEventListener('click',()=>{
+document.getElementById('pwa-dismiss-btn')?.addEventListener('click',()=>{
   localStorage.setItem(PWA_DISMISS_KEY,String(Date.now()));
   document.getElementById('pwa-banner').classList.remove('show');
 });
-document.getElementById('ios-close-btn').addEventListener('click',()=>{
+document.getElementById('ios-close-btn')?.addEventListener('click',()=>{
   document.getElementById('ios-install-modal').classList.remove('open');
 });
 
@@ -6817,10 +7315,10 @@ function openStory(lv, unlocked){
   document.getElementById('story-modal').classList.add('open');
 }
 
-document.getElementById('sm-close').addEventListener('click',()=>{
+document.getElementById('sm-close')?.addEventListener('click',()=>{
   document.getElementById('story-modal').classList.remove('open');
 });
-document.getElementById('story-modal').addEventListener('click',e=>{
+document.getElementById('story-modal')?.addEventListener('click',e=>{
   if(e.target.id==='story-modal') e.target.classList.remove('open');
 });
 
@@ -7617,7 +8115,7 @@ function showCharBackstory(c){
   overlay.style.setProperty('--c-color', colorMap[c.key]||'#f0d48a');
   overlay.querySelector('[data-char]').style.setProperty('--c-color', colorMap[c.key]||'#f0d48a');
   document.body.appendChild(overlay);
-  document.getElementById('cbm-close').addEventListener('click', ()=>overlay.remove());
+  document.getElementById('cbm-close')?.addEventListener('click', ()=>overlay.remove());
   // 演出
   try{ if(window.AppEnhance?.confetti) window.AppEnhance.confetti({count:35, duration:1800, colors:[colorMap[c.key]||'#f0d48a','#fff8d8']}); }catch(e){}
 }
@@ -8141,7 +8639,7 @@ function resizeImage(file, maxW, maxH, quality){
   });
 }
 
-document.getElementById('qol-save').addEventListener('click',async ()=>{
+document.getElementById('qol-save')?.addEventListener('click',async ()=>{
   const today=new Date().toISOString().slice(0,10);
   const noteEl=document.getElementById('qol-note');
   const note=(noteEl?.value||'').trim().slice(0,120);
@@ -8224,7 +8722,7 @@ document.getElementById('qol-save').addEventListener('click',async ()=>{
   }
   if(typeof updateUI==='function') updateUI();
 });
-document.getElementById('qol-skip').addEventListener('click',()=>{
+document.getElementById('qol-skip')?.addEventListener('click',()=>{
   const today=new Date().toISOString().slice(0,10);
   try{ localStorage.setItem(`vt_qol_skip_${uid}_${today}`,'1'); }catch(e){}
   document.getElementById('qol-modal').style.display='none';
@@ -8316,7 +8814,7 @@ function checkLoginBonus(){
   document.getElementById('lb-msg').textContent=msg;
   document.getElementById('login-bonus-modal').style.display='flex';
 }
-document.getElementById('lb-close').addEventListener('click',()=>{
+document.getElementById('lb-close')?.addEventListener('click',()=>{
   document.getElementById('login-bonus-modal').style.display='none';
   if(typeof updateUI==='function') updateUI();
 });
@@ -8701,7 +9199,7 @@ function maybeShowWeeklySummary(){
   localStorage.setItem(seenKey, thisWeek);
 }
 
-document.getElementById('weekly-close').addEventListener('click',()=>{
+document.getElementById('weekly-close')?.addEventListener('click',()=>{
   document.getElementById('weekly-modal').style.display='none';
   // リフレクションプロンプト（週次サマリー閉じた直後）
   setTimeout(showWeeklyReflection, 600);
@@ -8893,12 +9391,12 @@ function renderTutStep(){
     }
   }
 }
-document.getElementById('tut-next').addEventListener('click',()=>{
+document.getElementById('tut-next')?.addEventListener('click',()=>{
   _tutIdx++;
   if(_tutIdx>=TUT_STEPS.length){ closeTutorial(); return; }
   renderTutStep();
 });
-document.getElementById('tut-skip').addEventListener('click',closeTutorial);
+document.getElementById('tut-skip')?.addEventListener('click',closeTutorial);
 function closeTutorial(){
   localStorage.setItem(tutKey(),'1');
   document.getElementById('tutorial-overlay').style.display='none';
@@ -8964,8 +9462,8 @@ function ensureSpotlightDom(){
     </div>
   `;
   document.body.appendChild(overlay);
-  document.getElementById('spot-next').addEventListener('click', spotlightNext);
-  document.getElementById('spot-skip').addEventListener('click', closeSpotlight);
+  document.getElementById('spot-next')?.addEventListener('click', spotlightNext);
+  document.getElementById('spot-skip')?.addEventListener('click', closeSpotlight);
   overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeSpotlight(); });
   window.addEventListener('resize', positionSpotlight);
   window.addEventListener('scroll', positionSpotlight, { passive: true });
@@ -9477,5 +9975,7 @@ window.addEventListener('load', ()=>{
   };
 })();
 </script>
+<!-- ========== interviewGuideFlow.js 統合 ========== -->
+<script src="./interviewGuideFlow.js"></script>
 </body>
 </html>

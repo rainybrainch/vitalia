@@ -1,6 +1,7 @@
 {
   "hosting": {
     "public": ".",
+    "cleanUrls": false,
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -8,14 +9,12 @@
       ".git/**",
       "*.md",
       "*.bak",
-      "image2/**"
+      "image2/**",
+      "test-results/**",
+      "playwright-report/**",
+      "tests/**"
     ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ],
+    "rewrites": [],
     "headers": [
       {
         "source": "**/*.@(js|css|png|jpg|jpeg|gif|svg|woff|woff2|ttf|eot|ico)",
@@ -57,6 +56,18 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-functions-debug.log"
+      ]
+    }
+  ],
   "emulators": {
     "auth": {
       "host": "127.0.0.1",

@@ -8,6 +8,16 @@ service cloud.firestore {
       allow read, write: if request.auth.uid == userId;
       allow read: if request.auth.token.admin == true;
 
+      // インタビューコレクション（初回インタビュー用）
+      match /interview/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+
+      // 日々の記録コレクション
+      match /dailyRecords/{document=**} {
+        allow read, write: if request.auth.uid == userId;
+      }
+
       // 初回サーベイコレクション
       match /initialSurvey/{document=**} {
         allow read, write: if request.auth.uid == userId;
